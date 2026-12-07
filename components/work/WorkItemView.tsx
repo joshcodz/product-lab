@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, Download, ExternalLink, FileText } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
+import PdfReader from "@/components/work/PdfReader";
 
 export interface WorkItemViewData {
   title: string;
@@ -62,28 +63,7 @@ export default function WorkItemView({ item }: { item: WorkItemViewData }) {
         </div>
 
         {item.pdfUrl ? (
-          <section className="overflow-hidden rounded-2xl border border-border-glass bg-surface">
-            <div className="flex items-center justify-between gap-4 border-b border-border-glass px-4 py-3">
-              <div className="flex items-center gap-2 text-sm font-semibold">
-                <FileText size={16} className="text-accent" />
-                Read the full document
-              </div>
-              <a
-                href={item.pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-border-glass px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary"
-              >
-                <Download size={14} />
-                Open PDF
-              </a>
-            </div>
-            <iframe
-              title={`${item.title} PDF`}
-              src={`${item.pdfUrl}#view=FitH`}
-              className="h-[75vh] min-h-[32rem] w-full bg-white"
-            />
-          </section>
+          <PdfReader title={item.title} url={item.pdfUrl} />
         ) : (
           <div className="rounded-2xl border border-border-glass bg-surface p-6">
             <p className="text-sm leading-relaxed text-text-secondary">

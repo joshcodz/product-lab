@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const revalidate = 0;
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: { slug: string } }
 ) {
   try {
@@ -20,7 +20,7 @@ export async function GET(
     return new NextResponse(Buffer.from(pdfData, "base64"), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="${item.pdf_filename.replace(/[^\x20-\x7E"\\]/g, "_").replace(/["\\]/g, "_")}"`,
+        "Content-Disposition": `${request.nextUrl.searchParams.get("download") === "1" ? "attachment" : "inline"}; filename="${item.pdf_filename.replace(/[^\x20-\x7E"\\]/g, "_").replace(/["\\]/g, "_")}"`,
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "public, max-age=3600",
       },
