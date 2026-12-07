@@ -3,6 +3,7 @@
 import { useState, useEffect, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { DEFAULT_SITE_CONFIG } from "@/lib/siteDefaults";
+import { CONTENT_KINDS, type ContentItem, type ContentKind } from "@/lib/content";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -30,7 +31,7 @@ interface SiteConfig {
   [key: string]: string;
 }
 
-type Tab = "hero" | "projects" | "about" | "currently" | "social" | "site";
+type Tab = "hero" | "projects" | "library" | "about" | "currently" | "social" | "site";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -232,6 +233,10 @@ export default function AdminPage() {
   const [editingProject, setEditingProject] = useState<Omit<Project, "id" | "created_at"> & { id?: number } | null>(null);
   const [showProjectForm, setShowProjectForm] = useState(false);
 
+  // ── PDF content library ──
+  const [contentItems, setContentItems] = useState<ContentItem[]>([]);
+  const [contentLoading, setContentLoading] = useState(false);
+
   // ── Social links state ──
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
   const [socialLoading, setSocialLoading] = useState(false);
@@ -245,6 +250,7 @@ export default function AdminPage() {
   useEffect(() => {
     fetchConfig();
     fetchProjects();
+    fetchContent();
     fetchSocialLinks();
   }, []);
 
@@ -265,6 +271,19 @@ export default function AdminPage() {
       const res = await fetch("/api/projects");
       if (res.ok) setProjects(await res.json());
     } catch {}
+  }
+
+  async function fetchContent() {
+    setContentLoading(true);
+    try {
+      const res = await fetch("/api/content");
+      if (!res.ok) throw new Error("Failed to load content");
+      setContentItems(await res.json());
+    } catch {
+      showToast("Could not load published content", "error");
+    } finally {
+      setContentLoading(false);
+    }
   }
 
   async function fetchSocialLinks() {
@@ -389,7 +408,7 @@ export default function AdminPage() {
             currentValue={config.hero_cta_url || DEFAULT_SITE_CONFIG.hero_cta_url}
             onChange={setCtaUrl}
             onReset={() => setCtaUrl(config.hero_cta_url || DEFAULT_SITE_CONFIG.hero_cta_url)}
-            placeholder="#work"
+            placeholder="#projects"
           />
         </div>
 
@@ -468,7 +487,7 @@ export default function AdminPage() {
       <div className="max-w-xl">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-base font-bold text-[#111111]">Projects &amp; Case Studies</h2>
+            <h2 className="text-base font-bold text-[#111111]">Projects</h2>
             <p className="text-xs text-[#666666]">
               {projects.length} project{projects.length !== 1 ? "s" : ""} currently in database
             </p>
@@ -485,7 +504,7 @@ export default function AdminPage() {
           <div className="p-6 rounded-xl border border-dashed border-[#DCDCDC] text-center">
             <p className="text-[#666666] text-sm">No custom database projects yet.</p>
             <p className="text-xs text-[#999999] mt-1">
-              The website currently falls back to the 6 featured case studies in caseStudies.ts.
+              PDF case studies, PRDs, and teardowns are managed in the PDF Library tab.
             </p>
           </div>
         ) : (
@@ -517,6 +536,213 @@ export default function AdminPage() {
             ))}
           </div>
         )}
+      </div>
+    );
+  }
+
+  function ContentLibraryTab() {
+    const [pdf, setPdf] = useState<File | null>(null);
+    const [cover, setCover] = useState<File | null>(null);
+    const [title, setTitle] = useState("");
+    const [author, setAuthor] = useState("");
+    const [kind, setKind] = useState<ContentKind>("Case Study");
+    const [uploading, setUploading] = useState(false);
+    const [uploadError, setUploadError] = useState("");
+
+    function selectPdf(file?: File) {
+      if (!file) return;
+      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+        setUploadError("Choose a PDF file.");
+        return;
+      }
+      if (file.size > 3 * 1024 * 1024) {
+        setUploadError("PDFs must be up to 3 MB.");
+        return;
+      }
+      setPdf(file);
+      setTitle(file.name.replace(/\.pdf$/i, "").replace(/[-_]+/g, " "));
+      setUploadError("");
+    }
+
+    async function publish(e: FormEvent) {
+      e.preventDefault();
+      if (!pdf || !cover) {
+        setUploadError("Choose both a PDF and a cover image.");
+        return;
+      }
+
+      setUploading(true);
+      setUploadError("");
+      const formData = new FormData();
+      formData.set("pdf", pdf);
+      formData.set("cover", cover);
+      formData.set("title", title);
+      formData.set("author", author);
+      formData.set("kind", kind);
+      try {
+        const res = await fetch("/api/content", { method: "POST", body: formData });
+        const result = await res.json();
+        if (!res.ok) {
+          setUploadError(result.error || "Failed to publish this PDF.");
+          return;
+        }
+        await fetchContent();
+        setPdf(null);
+        setCover(null);
+        setTitle("");
+        setAuthor("");
+        setKind("Case Study");
+        showToast("PDF published to your website");
+      } catch {
+        setUploadError("Could not reach the server. Your PDF has not been published.");
+      } finally {
+        setUploading(false);
+      }
+    }
+
+    async function removeItem(item: ContentItem) {
+      if (!confirm(`Delete "${item.title}" and its uploaded files?`)) return;
+      try {
+        const res = await fetch(`/api/content/${encodeURIComponent(item.slug)}`, {
+          method: "DELETE",
+        });
+        if (!res.ok) throw new Error("Delete failed");
+        setContentItems((current) => current.filter((entry) => entry.id !== item.id));
+        showToast("Content deleted");
+      } catch {
+        showToast("Failed to delete content", "error");
+      }
+    }
+
+    return (
+      <div className="max-w-2xl space-y-8">
+        <div>
+          <h2 className="text-base font-bold text-[#111111]">PDF Content Library</h2>
+          <p className="mt-1 text-xs leading-relaxed text-[#666666]">
+            Drop a PDF to add a case study, PRD, or teardown. Upload a cover, confirm its title,
+            choose the author and type, then publish. The original PDF and its charts will be
+            readable on its public page.
+          </p>
+        </div>
+
+        <form onSubmit={publish} className="space-y-4">
+          <label
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              selectPdf(event.dataTransfer.files[0]);
+            }}
+            className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#DCDCDC] bg-[#FAFAFA] p-5 text-center hover:border-[#999999]"
+          >
+            <span className="text-sm font-semibold text-[#222222]">
+              {pdf ? pdf.name : "Drop a PDF here or click to choose"}
+            </span>
+            <span className="mt-1 text-xs text-[#777777]">PDF only · up to 3 MB</span>
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              className="sr-only"
+              onChange={(event) => selectPdf(event.target.files?.[0])}
+            />
+          </label>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5 text-xs font-semibold text-[#555555]">
+              Title
+              <input
+                required
+                maxLength={200}
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                className="rounded-md border border-[#DCDCDC] px-3 py-2 text-sm text-[#111111]"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5 text-xs font-semibold text-[#555555]">
+              Author
+              <input
+                required
+                maxLength={120}
+                value={author}
+                onChange={(event) => setAuthor(event.target.value)}
+                placeholder="Author name"
+                className="rounded-md border border-[#DCDCDC] px-3 py-2 text-sm text-[#111111]"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5 text-xs font-semibold text-[#555555]">
+              Content type
+              <select
+                value={kind}
+                onChange={(event) => setKind(event.target.value as ContentKind)}
+                className="rounded-md border border-[#DCDCDC] bg-white px-3 py-2 text-sm text-[#111111]"
+              >
+                {CONTENT_KINDS.map((contentKind) => (
+                  <option key={contentKind} value={contentKind}>{contentKind}</option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5 text-xs font-semibold text-[#555555]">
+              Cover image
+              <input
+                required
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => setCover(event.target.files?.[0] || null)}
+                className="rounded-md border border-[#DCDCDC] bg-white px-3 py-2 text-sm text-[#111111]"
+              />
+              <span className="font-normal text-[#777777]">
+                {cover ? cover.name : "JPEG, PNG, or WebP · up to 1 MB"}
+              </span>
+            </label>
+          </div>
+
+          {uploadError && (
+            <p role="alert" className="text-sm text-red-600">{uploadError}</p>
+          )}
+          <button
+            type="submit"
+            disabled={uploading || !pdf || !cover}
+            className="rounded-lg bg-[#111111] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#333333] disabled:opacity-50"
+          >
+            {uploading ? "Publishing…" : "Publish PDF"}
+          </button>
+        </form>
+
+        <div className="border-t border-[#EBEBEB] pt-6">
+          <h3 className="mb-3 text-sm font-bold text-[#111111]">
+            Published content {contentLoading ? "(loading…)" : `(${contentItems.length})`}
+          </h3>
+          {contentItems.length === 0 ? (
+            <p className="text-sm text-[#777777]">No PDFs published yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {contentItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-4 rounded-lg border border-[#EBEBEB] px-4 py-3"
+                >
+                  <div className="min-w-0">
+                    <a
+                      href={`/work/${item.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block truncate text-sm font-medium text-[#111111] hover:underline"
+                    >
+                      {item.title}
+                    </a>
+                    <span className="text-xs text-[#777777]">{item.kind} · {item.author}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeItem(item)}
+                    className="shrink-0 rounded border border-red-200 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50"
+                  >
+                    Delete
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -753,7 +979,7 @@ export default function AdminPage() {
           currentValue={config.currently_building || DEFAULT_SITE_CONFIG.currently_building}
           onChange={setBuilding}
           onReset={() => setBuilding(config.currently_building || DEFAULT_SITE_CONFIG.currently_building)}
-          placeholder="Onboarding Friction Score & Zenos..."
+          placeholder="What are you building right now?"
         />
 
         <EditableField
@@ -911,6 +1137,7 @@ export default function AdminPage() {
   const tabs: { id: Tab; label: string }[] = [
     { id: "hero", label: "Hero & Menu" },
     { id: "projects", label: "Projects" },
+    { id: "library", label: "PDF Library" },
     { id: "about", label: "About Me" },
     { id: "currently", label: "Currently" },
     { id: "social", label: "Social & Contact" },
@@ -968,6 +1195,7 @@ export default function AdminPage() {
         <div className="bg-white rounded-2xl border border-[#EBEBEB] p-6 sm:p-8 shadow-xs">
           {activeTab === "hero" && <HeroTabContent />}
           {activeTab === "projects" && <ProjectsTabContent />}
+          {activeTab === "library" && <ContentLibraryTab />}
           {activeTab === "about" && <AboutTabContent />}
           {activeTab === "currently" && <CurrentlyTabContent />}
           {activeTab === "social" && <SocialTabContent />}

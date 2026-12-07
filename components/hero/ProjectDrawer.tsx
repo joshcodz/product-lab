@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
   ArrowRight,
-  ExternalLink,
   ChevronLeft,
   ChevronRight,
   Sparkles,
@@ -15,10 +14,9 @@ import {
   Building2,
   Rocket,
   Search,
-  CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
-import { FolderData, FolderColor } from "./DesktopFolder";
+import type { FolderData, FolderColor } from "./DesktopFolder";
 
 interface ProjectDrawerProps {
   folder: FolderData | null;
@@ -269,7 +267,7 @@ export default function ProjectDrawer({
               </div>
               <div className="space-y-1">
                 <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-accent">
-                  Case Study Dossier
+                  {folder.kind}
                 </span>
                 <h2 className="font-display text-2xl font-bold text-text-primary leading-tight">
                   {folder.label}
@@ -280,45 +278,18 @@ export default function ProjectDrawer({
               </div>
             </div>
 
-            {/* Impact / Metric Highlight Card */}
+            {/* Content metadata */}
             <div className="p-4 rounded-2xl bg-surface/80 border border-border/80 shadow-xs space-y-2">
               <span className="text-[11px] font-mono uppercase tracking-wider text-text-tertiary font-semibold flex items-center gap-1.5">
                 <Sparkles size={12} className="text-accent" />
-                Key Metric &amp; Outcome
+                Author
               </span>
               <div className="text-xl font-bold text-text-primary">
-                {folder.metric}
+                {folder.author}
               </div>
               <p className="text-xs text-text-secondary leading-relaxed">
                 {folder.outcome}
               </p>
-            </div>
-
-            {/* Detailed Dossier Section */}
-            <div className="space-y-3">
-              <h3 className="text-xs font-mono uppercase tracking-widest text-text-tertiary font-semibold">
-                What this work solved
-              </h3>
-              <div className="space-y-2 text-xs text-text-secondary leading-relaxed">
-                <div className="flex items-start gap-2 p-2.5 rounded-xl bg-surface/50 border border-border/40">
-                  <CheckCircle2 size={14} className="text-accent shrink-0 mt-0.5" />
-                  <span>
-                    Identified high-dropoff user journeys and mapped frictionless onboarding paths.
-                  </span>
-                </div>
-                <div className="flex items-start gap-2 p-2.5 rounded-xl bg-surface/50 border border-border/40">
-                  <CheckCircle2 size={14} className="text-accent shrink-0 mt-0.5" />
-                  <span>
-                    Conducted qualitative interviews and distilled telemetry into actionable PRDs.
-                  </span>
-                </div>
-                <div className="flex items-start gap-2 p-2.5 rounded-xl bg-surface/50 border border-border/40">
-                  <CheckCircle2 size={14} className="text-accent shrink-0 mt-0.5" />
-                  <span>
-                    Prototyped interactive UI flows in code to bridge product and engineering velocity.
-                  </span>
-                </div>
-              </div>
             </div>
 
             {/* Navigation Tip */}
@@ -337,10 +308,10 @@ export default function ProjectDrawer({
               Close
             </button>
             <Link
-              href={folder.slug === "product-teardowns" ? "/teardowns" : `/work/${folder.slug}`}
+              href={`/work/${folder.slug}`}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-accent text-white shadow-md hover:brightness-105 transition-all group"
             >
-              <span>{folder.slug === "product-teardowns" ? "Open teardowns library" : "Open full case study"}</span>
+              <span>Open published work</span>
               <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>

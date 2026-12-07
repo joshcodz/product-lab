@@ -5,7 +5,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from
 import MenuBar from "./MenuBar";
 import WallpaperBlobs from "./WallpaperBlobs";
 import HeroHeadline from "./HeroHeadline";
-import DesktopFolder, { PLACEHOLDER_FOLDERS, FolderData } from "./DesktopFolder";
+import DesktopFolder, { type FolderData } from "./DesktopFolder";
 import ProjectDrawer from "./ProjectDrawer";
 import Dock from "./Dock";
 import BootSequence from "./BootSequence";
@@ -17,9 +17,10 @@ import { ChevronDown } from "lucide-react";
 
 interface HeroProps {
   config?: Record<string, string>;
+  folders: FolderData[];
 }
 
-export default function Hero({ config = {} }: HeroProps) {
+export default function Hero({ config = {}, folders }: HeroProps) {
   const [booted, setBooted] = useState(false);
   const [scrollCueVisible, setScrollCueVisible] = useState(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -130,7 +131,7 @@ export default function Hero({ config = {} }: HeroProps) {
       <div className="hidden md:block relative w-full h-[calc(100dvh-2rem)] mt-8 pb-24 px-8 overflow-hidden">
         {/* Left column folders */}
         <div className="absolute top-12 left-8 z-20 flex flex-col gap-4">
-          {PLACEHOLDER_FOLDERS.slice(0, 3).map((folder, idx) => (
+          {folders.slice(0, 3).map((folder, idx) => (
             <DesktopFolder
               key={folder.id}
               folder={folder}
@@ -142,7 +143,7 @@ export default function Hero({ config = {} }: HeroProps) {
 
         {/* Right column folders */}
         <div className="absolute top-12 right-8 z-20 flex flex-col gap-4">
-          {PLACEHOLDER_FOLDERS.slice(3, 6).map((folder, idx) => (
+          {folders.slice(3, 6).map((folder, idx) => (
             <DesktopFolder
               key={folder.id}
               folder={folder}
@@ -173,7 +174,11 @@ export default function Hero({ config = {} }: HeroProps) {
           }}
           className="absolute top-12 left-36 2xl:left-48 z-20"
         >
-          <PhotoWidget />
+          <PhotoWidget
+            role={config.about_role}
+            location={config.about_location}
+            status={config.status_badge}
+          />
         </motion.div>
 
         {/* Top-Right: Merged Clock & Weather Widget */}
@@ -244,8 +249,8 @@ export default function Hero({ config = {} }: HeroProps) {
         >
           <BuildingWidget
             projectName={config.currently_building}
-            status="In Development"
-            update="Polishing desktop OS interface & shipping interactive case studies."
+            status={config.status_badge}
+            update={config.currently_targeting ? `Targeting: ${config.currently_targeting}` : ""}
           />
         </motion.div>
 
@@ -260,7 +265,7 @@ export default function Hero({ config = {} }: HeroProps) {
         />
 
         {/* Centered Desktop Dock */}
-        <Dock />
+        <Dock config={config} folders={folders} />
       </div>
 
       {/* ──────────────────────────────────────────────────────────
@@ -283,10 +288,10 @@ export default function Hero({ config = {} }: HeroProps) {
         {/* Mobile Folder Grid (3 columns) */}
         <div className="w-full mb-6">
           <p className="text-xs font-mono uppercase tracking-widest text-text-tertiary mb-3 text-center">
-            Case Studies &amp; Projects
+            Published Work
           </p>
           <div className="grid grid-cols-3 gap-2.5 justify-items-center">
-            {PLACEHOLDER_FOLDERS.map((folder, idx) => (
+            {folders.map((folder, idx) => (
               <DesktopFolder
                 key={folder.id}
                 folder={folder}
@@ -309,14 +314,19 @@ export default function Hero({ config = {} }: HeroProps) {
             <div className="snap-center shrink-0">
               <BuildingWidget
                 projectName={config.currently_building}
-                status="In Development"
+                status={config.status_badge}
+                update={config.currently_targeting ? `Targeting: ${config.currently_targeting}` : ""}
               />
             </div>
             <div className="snap-center shrink-0">
               <MusicWidget />
             </div>
             <div className="snap-center shrink-0">
-              <PhotoWidget />
+              <PhotoWidget
+                role={config.about_role}
+                location={config.about_location}
+                status={config.status_badge}
+              />
             </div>
           </div>
         </div>
@@ -348,7 +358,7 @@ export default function Hero({ config = {} }: HeroProps) {
         {selectedFolder && (
           <ProjectDrawer
             folder={selectedFolder}
-            allFolders={PLACEHOLDER_FOLDERS}
+            allFolders={folders}
             onClose={() => setSelectedFolder(null)}
             onSelectFolder={setSelectedFolder}
           />

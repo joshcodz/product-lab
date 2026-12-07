@@ -7,8 +7,7 @@ import { useTheme } from "./ThemeProvider";
 import ThemeSettingsPopover from "./ThemeSettingsPopover";
 
 const NAV_LINKS = [
-  { label: "Work", href: "#work" },
-  { label: "Achievements", href: "#achievements" },
+  { label: "Work", href: "#projects" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ];

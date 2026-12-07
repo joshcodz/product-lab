@@ -1,6 +1,6 @@
 -- ============================================================
 -- Josh's Product Lab — Neon PostgreSQL Schema
--- Run this once in your Neon SQL editor to create all tables
+-- Run this in your Neon SQL editor to create any missing tables
 -- ============================================================
 
 -- 1. site_config
@@ -38,7 +38,23 @@ CREATE TABLE IF NOT EXISTS projects (
   created_at    TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
--- 3. social_links
+-- 3. content_items
+--    PDF-backed case studies, PRDs, and teardowns uploaded through the admin
+CREATE TABLE IF NOT EXISTS content_items (
+  id           SERIAL PRIMARY KEY,
+  title        TEXT NOT NULL,
+  author       TEXT NOT NULL,
+  slug         TEXT NOT NULL UNIQUE,
+  kind         TEXT NOT NULL CHECK (kind IN ('Case Study', 'PRD', 'Teardown')),
+  pdf_filename TEXT NOT NULL,
+  pdf_size     INTEGER NOT NULL,
+  pdf_data     TEXT NOT NULL,
+  cover_mime   TEXT NOT NULL,
+  cover_data   TEXT NOT NULL,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 4. social_links
 CREATE TABLE IF NOT EXISTS social_links (
   id         SERIAL PRIMARY KEY,
   platform   TEXT NOT NULL DEFAULT '',
@@ -46,7 +62,7 @@ CREATE TABLE IF NOT EXISTS social_links (
   sort_order INTEGER NOT NULL DEFAULT 0
 );
 
--- 4. guestbook_notes
+-- 5. guestbook_notes
 CREATE TABLE IF NOT EXISTS guestbook_notes (
   id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   message    TEXT NOT NULL,

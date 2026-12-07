@@ -2,13 +2,14 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Terminal as TerminalIcon, X, Minus, Square } from "lucide-react";
-import { TERMINAL_DATA, SITE_CONFIG } from "@/lib/site-config";
+import { Terminal as TerminalIcon, X, Minus } from "lucide-react";
 
 interface TerminalWindowProps {
   isOpen: boolean;
   onClose: () => void;
   onNavigate?: (slug: string) => void;
+  config: Record<string, string>;
+  folders: { slug: string; label: string }[];
 }
 
 interface CommandLog {
@@ -16,12 +17,14 @@ interface CommandLog {
   output?: React.ReactNode;
 }
 
-const COMMAND_LIST = ["help", "whoami", "ls", "open", "stack", "contact", "resume", "clear"];
+const COMMAND_LIST = ["help", "whoami", "ls", "open", "contact", "resume", "clear"];
 
 export default function TerminalWindow({
   isOpen,
   onClose,
   onNavigate,
+  config,
+  folders,
 }: TerminalWindowProps) {
   const [logs, setLogs] = useState<CommandLog[]>([]);
   const [inputVal, setInputVal] = useState("");
@@ -60,7 +63,7 @@ export default function TerminalWindow({
               command: "whoami",
               output: (
                 <div className="space-y-1 text-emerald-400">
-                  <p>{TERMINAL_DATA.whoami}</p>
+                  <p className="whitespace-pre-line">{config.about_text || config.hero_subtext}</p>
                   <p className="text-xs text-text-tertiary">Type &lsquo;help&rsquo; to see all available commands.</p>
                 </div>
               ),
@@ -74,7 +77,7 @@ export default function TerminalWindow({
     }, 80);
 
     return () => clearInterval(timer);
-  }, [isOpen]);
+  }, [isOpen, config.about_text, config.hero_subtext]);
 
   // Keep scroll pinned to bottom
   useEffect(() => {
@@ -130,9 +133,8 @@ export default function TerminalWindow({
             <p className="text-accent font-semibold mb-1">Available commands:</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 font-mono">
               <div><span className="text-emerald-400">whoami</span> - Short bio &amp; focus</div>
-              <div><span className="text-emerald-400">ls</span> - List all case studies</div>
-              <div><span className="text-emerald-400">open &lt;slug&gt;</span> - Navigate to case study</div>
-              <div><span className="text-emerald-400">stack</span> - View PM &amp; technical stack</div>
+              <div><span className="text-emerald-400">ls</span> - List published work</div>
+              <div><span className="text-emerald-400">open &lt;slug&gt;</span> - Open a published item</div>
               <div><span className="text-emerald-400">contact</span> - Email, LinkedIn, GitHub</div>
               <div><span className="text-emerald-400">resume</span> - Open &amp; download PDF</div>
               <div><span className="text-emerald-400">clear</span> - Clear terminal output</div>
@@ -142,31 +144,34 @@ export default function TerminalWindow({
         break;
 
       case "whoami":
-        output = <p className="text-emerald-400">{TERMINAL_DATA.whoami}</p>;
+        output = <p className="whitespace-pre-line text-emerald-400">{config.about_text || config.hero_subtext}</p>;
         break;
 
       case "ls":
         output = (
           <div className="space-y-1 text-xs">
-            <p className="text-text-tertiary">Case study directories:</p>
-            {TERMINAL_DATA.folders.map((f) => (
+            <p className="text-text-tertiary">Published work:</p>
+            {folders.length === 0 && <p className="text-text-tertiary">No items published yet.</p>}
+            {folders.map((f) => (
               <div key={f.slug} className="flex items-center gap-2">
                 <span className="text-sky-400 font-bold">{f.slug}/</span>
-                <span className="text-text-tertiary text-[11px]">— {f.title}</span>
+                <span className="text-text-tertiary text-[11px]">— {f.label}</span>
               </div>
             ))}
-            <p className="text-[11px] text-text-tertiary mt-1 italic">
-              Tip: run &lsquo;open &lt;slug&gt;&rsquo; (e.g. open onboarding-friction-score)
-            </p>
+            {folders.length > 0 && (
+              <p className="text-[11px] text-text-tertiary mt-1 italic">
+                Tip: run &lsquo;open &lt;slug&gt;&rsquo; to open a document.
+              </p>
+            )}
           </div>
         );
         break;
 
       case "open":
         if (!arg) {
-          output = <p className="text-amber-400">Usage: open &lt;folder-slug&gt;. Run &lsquo;ls&rsquo; to list folders.</p>;
+          output = <p className="text-amber-400">Usage: open &lt;slug&gt;. Run &lsquo;ls&rsquo; to list published work.</p>;
         } else {
-          const match = TERMINAL_DATA.folders.find(
+          const match = folders.find(
             (f) => f.slug.toLowerCase() === arg.toLowerCase().replace(/\/$/, "")
           );
           if (match) {
@@ -192,33 +197,20 @@ export default function TerminalWindow({
         }
         break;
 
-      case "stack":
-        output = (
-          <div className="space-y-1.5 text-xs">
-            <p className="text-accent font-semibold">Core Product &amp; Engineering Stack:</p>
-            <ul className="list-disc list-inside space-y-1 text-text-secondary">
-              {TERMINAL_DATA.stack.map((item, i) => (
-                <li key={i}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        );
-        break;
-
       case "contact":
         output = (
           <div className="space-y-1 text-xs font-mono">
-            <p><span className="text-text-tertiary">Email:</span> <a href={`mailto:${TERMINAL_DATA.contact.email}`} className="text-sky-400 hover:underline">{TERMINAL_DATA.contact.email}</a></p>
-            <p><span className="text-text-tertiary">LinkedIn:</span> <a href={TERMINAL_DATA.contact.linkedin} target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline">{TERMINAL_DATA.contact.linkedin}</a></p>
-            <p><span className="text-text-tertiary">GitHub:</span> <a href={TERMINAL_DATA.contact.github} target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline">{TERMINAL_DATA.contact.github}</a></p>
+            {config.contact_email && <p><span className="text-text-tertiary">Email:</span> <a href={`mailto:${config.contact_email}`} className="text-sky-400 hover:underline">{config.contact_email}</a></p>}
+            {config.linkedin_url && <p><span className="text-text-tertiary">LinkedIn:</span> <a href={config.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline">{config.linkedin_url}</a></p>}
+            {config.github_url && <p><span className="text-text-tertiary">GitHub:</span> <a href={config.github_url} target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline">{config.github_url}</a></p>}
           </div>
         );
         break;
 
       case "resume":
-        output = <p className="text-emerald-400">Opening resume at {SITE_CONFIG.resumePath} ...</p>;
+        output = <p className="text-emerald-400">Opening resume at /resume.pdf ...</p>;
         setTimeout(() => {
-          window.open(SITE_CONFIG.resumePath, "_blank");
+          window.open("/resume.pdf", "_blank");
         }, 400);
         break;
 
@@ -323,7 +315,7 @@ export default function TerminalWindow({
 
                 <div className="text-xs font-mono font-medium text-white/60 flex items-center gap-1.5 pointer-events-none">
                   <TerminalIcon size={12} className="text-accent" />
-                  <span>josh@{TERMINAL_DATA.hostname}: ~</span>
+                  <span>josh@product-lab: ~</span>
                 </div>
 
                 <div className="w-12 text-right">
@@ -346,7 +338,7 @@ export default function TerminalWindow({
                     {log.command && (
                       <div className="flex items-center gap-2 text-white/80">
                         <span className="text-emerald-400 font-bold">
-                          josh@{TERMINAL_DATA.hostname} ~ %
+                          josh@product-lab ~ %
                         </span>
                         <span>{log.command}</span>
                       </div>
@@ -358,7 +350,7 @@ export default function TerminalWindow({
                 {/* Active Prompt Line */}
                 <div className="flex items-center gap-2 pt-1">
                   <span className="text-emerald-400 font-bold shrink-0">
-                    josh@{TERMINAL_DATA.hostname} ~ %
+                    josh@product-lab ~ %
                   </span>
                   <input
                     ref={inputRef}

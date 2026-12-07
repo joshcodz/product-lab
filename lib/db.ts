@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import type { ContentItem, ContentKind } from "@/lib/content";
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL environment variable is not set");
@@ -31,6 +32,61 @@ export interface SocialLink {
   platform: string;
   url: string;
   sort_order: number;
+}
+
+export interface NewContentItem {
+  title: string;
+  author: string;
+  slug: string;
+  kind: ContentKind;
+  pdf_filename: string;
+  pdf_size: number;
+  pdf_data: string;
+  cover_mime: string;
+  cover_data: string;
+}
+
+export async function getAllContentItems(): Promise<ContentItem[]> {
+  return (await sql`
+    SELECT id, title, author, slug, kind, pdf_filename, pdf_size, cover_mime, created_at
+    FROM content_items
+    ORDER BY created_at DESC
+  `) as ContentItem[];
+}
+
+export async function getContentItemBySlug(slug: string): Promise<ContentItem | null> {
+  const rows = await sql`
+    SELECT id, title, author, slug, kind, pdf_filename, pdf_size, cover_mime, created_at
+    FROM content_items WHERE slug = ${slug}
+  `;
+  return (rows[0] as ContentItem) ?? null;
+}
+
+export async function getContentMedia(
+  slug: string,
+  media: "pdf_data" | "cover_data"
+): Promise<string | null> {
+  const rows =
+    media === "pdf_data"
+      ? await sql`SELECT pdf_data AS data FROM content_items WHERE slug = ${slug}`
+      : await sql`SELECT cover_data AS data FROM content_items WHERE slug = ${slug}`;
+  return (rows[0]?.data as string) ?? null;
+}
+
+export async function createContentItem(data: NewContentItem): Promise<ContentItem> {
+  const rows = await sql`
+    INSERT INTO content_items
+      (title, author, slug, kind, pdf_filename, pdf_size, pdf_data, cover_mime, cover_data)
+    VALUES
+      (${data.title}, ${data.author}, ${data.slug}, ${data.kind}, ${data.pdf_filename},
+       ${data.pdf_size}, ${data.pdf_data}, ${data.cover_mime}, ${data.cover_data})
+    RETURNING id, title, author, slug, kind, pdf_filename, pdf_size, cover_mime, created_at
+  `;
+  return rows[0] as ContentItem;
+}
+
+export async function deleteContentItem(slug: string): Promise<void> {
+  await sql`DELETE FROM content_items WHERE slug = ${slug}`;
 }
 
 // ─── site_config helpers ──────────────────────────────────────────────────────

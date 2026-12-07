@@ -16,7 +16,7 @@ export default function HeroHeadline({
   headline = "I don't need a translator between product and engineering.",
   subtext = "Third-year CS student making B2B SaaS products. I write PRDs and prototype my way out of Earth-616.",
   ctaLabel = "See my work",
-  ctaUrl = "#work",
+  ctaUrl = "#projects",
   secondaryLabel = "Book a chat",
   secondaryUrl = "#contact",
 }: HeroHeadlineProps) {

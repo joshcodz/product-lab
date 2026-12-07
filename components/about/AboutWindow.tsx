@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Terminal, Copy, Check, Sparkles, Heart } from "lucide-react";
+import { Terminal, Copy, Check, Sparkles } from "lucide-react";
 import { useState } from "react";
 
 interface AboutWindowProps {
@@ -11,17 +11,11 @@ interface AboutWindowProps {
 export default function AboutWindow({ config = {} }: AboutWindowProps) {
   const [copied, setCopied] = useState(false);
 
-  const aboutText =
-    config.about_text ||
-    `Started as a Computer Science undergrad at SRMIST writing C++ and building full-stack web apps. Quickly realized my real thrill wasn't just writing clean syntax — it was figuring out what to build in the first place and why anyone would care.
-
-Product Manager Intern at AlienHouse Networks, driving user journeys and spec writing with an engineering team of 8. In parallel, leading tech & community at Founders Club SRMIST, helping builders turn hackathon ideas into functional products.
-
-Aiming for Associate Product Manager or Founder's Office roles at ambitious B2B SaaS and developer tools startups. Either making developer workflows frictionless, or founding a venture that saves people 10 hours a week.`;
+  const aboutText = config.about_text || "";
 
   const handleCopy = () => {
     navigator.clipboard.writeText(
-      `Josh · Product Builder & CS Student @ SRMIST\nAiming for PM & Founder's Office roles at B2B SaaS and Dev Tools startups.\nFind me at ${config.linkedin_url || "https://linkedin.com/in/joshcodz"}`
+      `${aboutText}${config.linkedin_url ? `\n\n${config.linkedin_url}` : ""}`
     );
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -38,7 +32,7 @@ Aiming for Associate Product Manager or Founder's Office roles at ambitious B2B 
             About Me
           </h2>
           <p className="text-text-secondary text-base sm:text-lg mt-2">
-            Why a CS student builds products instead of just writing algorithms.
+            {config.about_tagline || "A little about me."}
           </p>
         </div>
 
@@ -66,71 +60,29 @@ Aiming for Associate Product Manager or Founder's Office roles at ambitious B2B 
               </button>
             </div>
 
-            {/* Window Body: Then, Now, Future */}
+            {/* Window Body */}
             <div className="p-6 sm:p-8 font-mono text-sm leading-relaxed space-y-6 select-text">
-              <motion.div
-                initial={{ opacity: 0, x: -10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-                className="space-y-1.5"
-              >
-                <div className="text-accent font-bold text-xs uppercase tracking-wider flex items-center gap-2">
-                  <span>// 01. Then</span>
-                  <span className="text-text-tertiary font-normal">→ The Origin</span>
+              {aboutText ? (
+                aboutText.split(/\n{2,}/).filter(Boolean).map((paragraph, index) => (
+                  <motion.p
+                    key={index}
+                    initial={{ opacity: 0, x: -10 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1, duration: 0.5 }}
+                    className="whitespace-pre-line text-text-secondary"
+                  >
+                    {paragraph}
+                  </motion.p>
+                ))
+              ) : (
+                <p className="text-text-tertiary">Add your story from the admin panel.</p>
+              )}
+              {config.status_badge && (
+                <div className="border-t border-border-glass pt-4 text-xs text-text-tertiary">
+                  {config.status_badge}
                 </div>
-                <p className="text-text-secondary">
-                  Started as a Computer Science undergrad at SRMIST writing Java and building full-stack web apps.
-                  Quickly realized my real thrill wasn&apos;t just writing clean syntax — it was figuring out{" "}
-                  <span className="text-text-primary font-semibold">what to build in the first place</span> and why
-                  anyone would care.
-                </p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, x: -10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.15, duration: 0.5 }}
-                className="space-y-1.5"
-              >
-                <div className="text-accent font-bold text-xs uppercase tracking-wider flex items-center gap-2">
-                  <span>// 02. Now</span>
-                  <span className="text-text-tertiary font-normal">→ Building &amp; Leading</span>
-                </div>
-                <p className="text-text-secondary">
-                  Ex-Product Manager Intern at <span className="text-text-primary font-semibold">AlienHouse Networks</span>,
-                  driving internal product systems for client management, service delivery, and cross-functional workflows.
-                  In parallel, serving as an Quality and Operations Lead at <span className="text-text-primary font-semibold">Founders Club SRMIST</span>,
-                  creating entreprenuerial community throuoghout the campus, helping in managing 7-8 incubated startups in terms of product, value proposition, marketing, operations and investing procedures.
-                </p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, x: -10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.3, duration: 0.5 }}
-                className="space-y-1.5"
-              >
-                <div className="text-accent font-bold text-xs uppercase tracking-wider flex items-center gap-2">
-                  <span>// 03. The Future</span>
-                  <span className="text-text-tertiary font-normal">→ The Ambition</span>
-                </div>
-                <p className="text-text-secondary">
-                  Aiming for Product Management roles at ambitious B2B SaaS, Healthcare, FinTech
-                  startups. Either making developer workflows frictionless, or founding a venture that saves people 10 hours a week.
-                  (Plus: consuming slightly too much filter coffee while debugging edge cases).
-                </p>
-              </motion.div>
-
-              <div className="pt-4 border-t border-border-glass flex items-center justify-between text-xs text-text-tertiary">
-                <span>EOF · Lines: 28</span>
-                <span className="text-emerald-500 font-semibold flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                  Available for Summer / Fall 2026 roles
-                </span>
-              </div>
+              )}
             </div>
           </div>
 
@@ -153,7 +105,7 @@ Aiming for Associate Product Manager or Founder's Office roles at ambitious B2B 
                 <div className="absolute bottom-4 left-4 right-4 text-white">
                   <p className="font-display font-bold text-lg">Josh</p>
                   <p className="text-xs text-white/80 font-mono mt-0.5">
-                    {config.about_role || "SRMIST · 3rd Year B.Tech CSE"}
+                    {config.about_role}
                   </p>
                 </div>
               </div>
@@ -161,7 +113,7 @@ Aiming for Associate Product Manager or Founder's Office roles at ambitious B2B 
               {/* Tape Effect at bottom */}
               <div className="mt-3 text-center">
                 <span className="text-[11px] font-mono text-text-tertiary">
-                  {config.about_location || "Chennai, India · UTC+5:30"}
+                  {config.about_location}
                 </span>
               </div>
             </div>

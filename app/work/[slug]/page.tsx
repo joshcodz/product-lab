@@ -1,8 +1,7 @@
-import { notFound, redirect } from "next/navigation";
-import CaseStudyView from "@/components/work/CaseStudyView";
-import { CASE_STUDIES, CaseStudyData } from "@/lib/caseStudies";
-import { getProjectBySlug } from "@/lib/db";
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import WorkItemView from "@/components/work/WorkItemView";
+import { getContentItemBySlug, getProjectBySlug } from "@/lib/db";
 
 export const revalidate = 0;
 
@@ -11,85 +10,66 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const study = CASE_STUDIES[params.slug];
-  if (study) {
-    return {
-      title: `${study.title} | Josh's Product Lab`,
-      description: study.subtitle,
-      openGraph: {
-        title: `${study.title} — PM Case Study`,
-        description: study.subtitle,
-      },
-    };
+  try {
+    const item = await getContentItemBySlug(params.slug);
+    if (item) {
+      return {
+        title: `${item.title} | Josh's Product Lab`,
+        description: `${item.kind} by ${item.author}`,
+      };
+    }
+
+    const project = await getProjectBySlug(params.slug);
+    if (project) {
+      return {
+        title: `${project.title} | Josh's Product Lab`,
+        description: project.headline || project.description,
+      };
+    }
+  } catch (error) {
+    console.error("Could not load work item metadata", error);
   }
 
-  return {
-    title: "Case Study | Josh's Product Lab",
-    description: "Detailed product management case study by Josh.",
-  };
+  return { title: "Work | Josh's Product Lab" };
 }
 
-export default async function CaseStudyPage({ params }: Props) {
-  if (params.slug === "product-teardowns") {
-    redirect("/teardowns");
-  }
-
-  // 1. Check local rich case studies
-  let study = CASE_STUDIES[params.slug];
-
-  // 2. If not found locally, attempt to load from database
-  if (!study) {
-    try {
-      const dbProject = await getProjectBySlug(params.slug);
-      if (dbProject) {
-        study = {
-          slug: dbProject.slug,
-          title: dbProject.title,
-          subtitle: dbProject.headline || dbProject.label,
-          category: dbProject.label || "Product Management",
-          role: "Lead PM & Builder",
-          timeline: "2025 - 2026",
-          team: "Product & Engineering",
-          tools: ["Next.js", "Figma", "Linear"],
-          readTime: "5 min read",
-          headlineMetrics: [
-            { value: "Live", label: "Project Status", sublabel: "Deployed in production" },
-            { value: "100%", label: "Scope Delivered", sublabel: "Shipped on schedule" },
-            { value: "0→1", label: "Execution", sublabel: "From problem to solution" },
-          ],
-          tldr: {
-            problem: dbProject.description || "Solving high-friction user problems.",
-            action: "Conducted problem discovery, authored PRD, and shipped the prototype.",
-            result: "Delivered measurable user impact and positive early adoption.",
-          },
-
-          sections: [
-            {
-              id: "overview",
-              title: "Project Overview",
-              content: dbProject.description || "Building modern developer and productivity tools.",
-            },
-          ],
-          learnings: [
-            "Prototyping early prevents misalignment between design and engineering.",
-          ],
-          links: {
-            liveDemo: dbProject.external_link || undefined,
-            repo: "https://github.com/joshcodz",
-          },
-          nextSlug: "onboarding-friction-score",
-          nextTitle: "Onboarding Friction Score",
-        };
-      }
-    } catch (e) {
-      // Database unavailable, fallback
+export default async function WorkPage({ params }: Props) {
+  try {
+    const item = await getContentItemBySlug(params.slug);
+    if (item) {
+      return (
+        <WorkItemView
+          item={{
+            title: item.title,
+            author: item.author,
+            kind: item.kind,
+            pdfUrl: `/api/content/${item.slug}/pdf`,
+            coverUrl: `/api/content/${item.slug}/cover`,
+          }}
+        />
+      );
     }
+
+    const project = await getProjectBySlug(params.slug);
+    if (project) {
+      return (
+        <WorkItemView
+          item={{
+            title: project.title,
+            author: "Project",
+            kind: project.label || "Project",
+            description: project.headline
+              ? `${project.headline}\n\n${project.description}`
+              : project.description,
+            externalUrl: project.external_link,
+          }}
+        />
+      );
+    }
+  } catch (error) {
+    console.error("Could not load work item", error);
+    throw error;
   }
 
-  // If still not found, trigger 404
-  if (!study) {
-    notFound();
-  }
-
-  return <CaseStudyView study={study} />;
+  notFound();
 }

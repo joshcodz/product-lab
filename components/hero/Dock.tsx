@@ -15,10 +15,15 @@ import {
   FileText,
   ArrowDown,
 } from "lucide-react";
-import { Linkedin, Github, Notion, Figma } from "@/components/icons/BrandIcons";
-import { SITE_CONFIG } from "@/lib/site-config";
+import { Linkedin, Github } from "@/components/icons/BrandIcons";
+import type { FolderData } from "./DesktopFolder";
 import TerminalWindow from "./TerminalWindow";
 import GuestbookWindow from "../guestbook/GuestbookWindow";
+
+interface DockProps {
+  config: Record<string, string>;
+  folders: FolderData[];
+}
 
 interface DockItem {
   id: string;
@@ -33,22 +38,8 @@ interface DockItem {
   group: 1 | 2 | 3;
 }
 
-// Group 1: Tools I use (decorative Notion, Figma + interactive Terminal)
+// Group 1: Interactive terminal
 const GROUP_1_ITEMS: DockItem[] = [
-  {
-    id: "notion",
-    icon: <Notion size={20} className="text-text-primary" />,
-    label: "Notion · docs & PRDs",
-    isDecorative: true,
-    group: 1,
-  },
-  {
-    id: "figma",
-    icon: <Figma size={20} className="text-text-primary" />,
-    label: "Figma · wireframes & flows",
-    isDecorative: true,
-    group: 1,
-  },
   {
     id: "terminal",
     icon: <Terminal size={20} className="text-accent" />,
@@ -67,56 +58,6 @@ const GROUP_2_ITEMS: DockItem[] = [
     isGuestbook: true,
     group: 2,
   },
-];
-
-// Group 3: Contact & Proof
-const GROUP_3_ITEMS: DockItem[] = [
-  {
-    id: "linkedin",
-    icon: <Linkedin size={20} className="text-text-primary" />,
-    label: "LinkedIn",
-    href: SITE_CONFIG.linkedinUrl,
-    group: 3,
-  },
-  {
-    id: "github",
-    icon: <Github size={20} className="text-text-primary" />,
-    label: "GitHub",
-    href: SITE_CONFIG.githubUrl,
-    group: 3,
-  },
-  {
-    id: "email",
-    icon: <Mail size={20} className="text-text-primary" />,
-    label: "Email",
-    href: `mailto:${SITE_CONFIG.contactEmail}`,
-    group: 3,
-  },
-  {
-    id: "resume",
-    icon: (
-      <span className="relative flex items-center justify-center group/res">
-        <FileText size={20} className="text-text-primary" />
-        <ArrowDown
-          size={9}
-          className="absolute -bottom-1 -right-1 text-accent transition-transform duration-300 group-hover/res:translate-y-0.5 group-hover/res:text-text-primary"
-        />
-      </span>
-    ),
-    label: "Resume (PDF)",
-    href: SITE_CONFIG.resumePath,
-    download: "Josh_Resume.pdf",
-    isResume: true,
-    group: 3,
-  },
-];
-
-// Mobile quick links
-const MOBILE_ITEMS = [
-  GROUP_3_ITEMS[0], // LinkedIn
-  GROUP_3_ITEMS[1], // GitHub
-  GROUP_3_ITEMS[2], // Email
-  GROUP_3_ITEMS[3], // Resume
 ];
 
 interface DockButtonProps {
@@ -249,7 +190,54 @@ function DockButton({
   );
 }
 
-export default function Dock() {
+export default function Dock({ config, folders }: DockProps) {
+  const contactItems: DockItem[] = [
+    ...(config.linkedin_url
+      ? [{
+          id: "linkedin",
+          icon: <Linkedin size={20} className="text-text-primary" />,
+          label: "LinkedIn",
+          href: config.linkedin_url,
+          group: 3 as const,
+        }]
+      : []),
+    ...(config.github_url
+      ? [{
+          id: "github",
+          icon: <Github size={20} className="text-text-primary" />,
+          label: "GitHub",
+          href: config.github_url,
+          group: 3 as const,
+        }]
+      : []),
+    ...(config.contact_email
+      ? [{
+          id: "email",
+          icon: <Mail size={20} className="text-text-primary" />,
+          label: "Email",
+          href: `mailto:${config.contact_email}`,
+          group: 3 as const,
+        }]
+      : []),
+    {
+      id: "resume",
+      icon: (
+        <span className="relative flex items-center justify-center group/res">
+          <FileText size={20} className="text-text-primary" />
+          <ArrowDown
+            size={9}
+            className="absolute -bottom-1 -right-1 text-accent transition-transform duration-300 group-hover/res:translate-y-0.5 group-hover/res:text-text-primary"
+          />
+        </span>
+      ),
+      label: "Resume (PDF)",
+      href: "/resume.pdf",
+      download: "Josh_Resume.pdf",
+      isResume: true,
+      group: 3,
+    },
+  ];
+
   const mouseX = useMotionValue(Infinity);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [guestbookOpen, setGuestbookOpen] = useState(false);
@@ -282,7 +270,7 @@ export default function Dock() {
   return (
     <>
       {/* ──────────────────────────────────────────────────────────
-          DESKTOP DOCK (9 items in 3 groups with thin vertical dividers)
+          DESKTOP DOCK (terminal, guestbook, and contact shortcuts)
           ────────────────────────────────────────────────────────── */}
       <motion.div
         className="hidden md:flex justify-center absolute z-30"
@@ -301,8 +289,8 @@ export default function Dock() {
           onMouseMove={(e) => mouseX.set(e.clientX)}
           onMouseLeave={() => mouseX.set(Infinity)}
         >
-          {/* GROUP 1: Tools I use */}
-          <div className="flex items-end gap-1.5" role="group" aria-label="Tools I use">
+          {/* GROUP 1: Terminal */}
+          <div className="flex items-end gap-1.5" role="group" aria-label="Terminal">
             {GROUP_1_ITEMS.map((item) => (
               <DockButton
                 key={item.id}
@@ -339,7 +327,7 @@ export default function Dock() {
 
           {/* GROUP 3: Contact & proof */}
           <div className="flex items-end gap-1.5" role="group" aria-label="Contact and proof">
-            {GROUP_3_ITEMS.map((item) => (
+            {contactItems.map((item) => (
               <DockButton
                 key={item.id}
                 item={item}
@@ -361,7 +349,7 @@ export default function Dock() {
           aria-label="Mobile quick links"
           className="flex items-center gap-2 px-3 py-2 rounded-2xl glass-heavy border border-border-glass shadow-xl pointer-events-auto"
         >
-          {MOBILE_ITEMS.map((item) => (
+          {contactItems.map((item) => (
             <a
               key={item.id}
               href={item.href}
@@ -383,6 +371,8 @@ export default function Dock() {
       <TerminalWindow
         isOpen={terminalOpen}
         onClose={handleCloseTerminal}
+        config={config}
+        folders={folders}
         onNavigate={(slug) => {
           setTerminalOpen(false);
           window.location.href = `/work/${slug}`;

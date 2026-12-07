@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Hammer, Sparkles, Terminal } from "lucide-react";
+import { Hammer } from "lucide-react";
 
 interface BuildingWidgetProps {
   projectName?: string;
@@ -10,9 +10,9 @@ interface BuildingWidgetProps {
 }
 
 export default function BuildingWidget({
-  projectName = "Josh's Product Lab · v2.0",
-  status = "In Development",
-  update = "Polishing desktop OS interface & shipping interactive case studies.",
+  projectName = "",
+  status = "",
+  update = "",
 }: BuildingWidgetProps) {
   return (
     <motion.div
@@ -31,27 +31,26 @@ export default function BuildingWidget({
           <Hammer size={12} className="text-accent" />
           NOW BUILDING
         </span>
-        <span className="inline-flex items-center gap-1 text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/20">
-          <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-          {status}
-        </span>
+        {status && (
+          <span className="inline-flex items-center gap-1 text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/20">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+            {status}
+          </span>
+        )}
       </div>
 
       {/* Project Title */}
-      <h4 className="font-display font-bold text-sm text-text-primary leading-tight mt-1">
-        {projectName}
-      </h4>
+      {projectName && (
+        <h4 className="font-display font-bold text-sm text-text-primary leading-tight mt-1">
+          {projectName}
+        </h4>
+      )}
 
-      {/* One-line update */}
-      <p className="text-xs text-text-secondary leading-relaxed mt-1 line-clamp-2">
-        {update}
-      </p>
-
-      {/* Monospace tech footer */}
-      <div className="flex items-center gap-1 text-[10px] font-mono text-text-tertiary mt-2.5 pt-2 border-t border-border-glass/60">
-        <Terminal size={10} />
-        <span>Next.js 14 · Tailwind · Framer</span>
-      </div>
+      {update && (
+        <p className="text-xs text-text-secondary leading-relaxed mt-1 line-clamp-2">
+          {update}
+        </p>
+      )}
 
       <div className="absolute top-1 right-2 text-[9px] text-text-tertiary opacity-0 group-hover:opacity-60 transition-opacity">
         drag me

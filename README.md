@@ -22,7 +22,7 @@ npm install @neon/config  # For neon.ts support
 1. Create a new project at [console.neon.tech](https://console.neon.tech)
 2. Copy your connection string
 3. Create a new SQL query in the Neon dashboard
-4. Copy and run the contents of `schema.sql`
+4. Copy and run the contents of `schema.sql` to create the tables. If the database is already set up, run it again to add the `content_items` table.
 
 ### 3. Configure environment variables
 
@@ -54,10 +54,11 @@ Open [http://localhost:3000](http://localhost:3000)
 
 1. Navigate to [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
 2. Enter the password you set in `ADMIN_PASSWORD`
-3. Manage all content across 6 tabs:
+3. Manage all content from the dashboard:
    - **Hero** — headline, subtext, CTA button
-   - **Projects** — add, edit, delete projects with featured toggle
-   - **About** — about page text (3 paragraphs)
+   - **Projects** — add, edit, delete project entries
+   - **PDF Library** — upload PDF case studies, PRDs, and teardowns with a cover image, title, and author
+   - **About** — about page text and profile details
    - **Currently** — building, reading, targeting
    - **Social Links** — LinkedIn, GitHub, Email, etc.
    - **Site Config** — site title, meta description, footer text
@@ -71,6 +72,7 @@ Open [http://localhost:3000](http://localhost:3000)
 - `/` — Homepage
 - `/about` — About page
 - `/work/[slug]` — Individual project page
+- `/teardowns` — Uploaded teardown library
 
 ### Admin
 
@@ -86,6 +88,9 @@ Key-value store for all site settings (hero text, about text, footer, etc.)
 
 ### `projects`
 All projects with title, label, headline, description, slug, external link, featured flag, sort order
+
+### `content_items`
+Published PDFs and their cover images, stored in Neon. Public work pages embed the original PDF so its pages, text, and charts remain available to read and open. Uploads are limited to 3 MB per PDF and 1 MB per cover image.
 
 ### `social_links`
 Social media links with platform, URL, and sort order
@@ -106,13 +111,13 @@ Social media links with platform, URL, and sort order
 
 ## Key Features
 
-✅ **Zero hardcoded content** — everything editable via admin panel  
-✅ **Full CRUD** — create, edit, delete projects  
-✅ **Featured projects** — highlight your best work  
-✅ **External links** — link directly to live projects  
-✅ **Password protected** — simple cookie-based auth  
-✅ **Mobile responsive** — looks great on all devices  
-✅ **Clean design** — Inter font, subtle shadows, no animations  
+- ✅ **No coded sample case studies** — work cards and hero folders are loaded from published database content
+- ✅ **Full CRUD** — create, edit, delete projects
+- ✅ **PDF publishing** — upload case studies, PRDs, and teardowns from the admin panel
+- ✅ **External links** — link directly to live projects
+- ✅ **Password protected** — simple cookie-based auth
+- ✅ **Mobile responsive** — looks great on all devices
+- ✅ **Clean design** — Inter font, subtle shadows, no animations
 
 ---
 

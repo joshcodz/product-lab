@@ -21,66 +21,14 @@ export interface FolderData {
   id: string;
   slug: string;
   label: string;
+  kind: string;
+  author: string;
   iconName: "BarChart3" | "Zap" | "Bot" | "Building2" | "Rocket" | "Search";
   customIconUrl?: string;
   color: FolderColor;
   outcome: string;
   metric: string;
 }
-
-export const PLACEHOLDER_FOLDERS: FolderData[] = [
-  {
-    id: "1",
-    slug: "onboarding-friction-score",
-    label: "Onboarding Friction Score",
-    iconName: "BarChart3",
-    color: "teal",
-    outcome:
-      "Simulates a first-time contributor: reads setup docs, runs commands in an isolated sandbox, and scores onboarding friction.",
-    metric: "CLI-first · parse → execute → score",
-  },
-  {
-    id: "2",
-    slug: "zenos",
-    label: "Zenos",
-    iconName: "Zap",
-    color: "violet",
-    outcome:
-      "A developer-first operating system for deep work. Consolidates timer, tasks, notes, music, and ambient spaces into one screen.",
-    metric: "v1 shipped · React, Vite & Tailwind",
-  },
-  {
-    id: "3",
-    slug: "alienhouse-internship",
-    label: "AlienHouse Internship",
-    iconName: "Building2",
-    color: "sky",
-    outcome:
-      "PM Intern (Dec 2025 to Apr 2026). Built internal product systems for client management, service delivery, and team workflows.",
-    metric: "Dec 2025 – Apr 2026 · Part-time, Remote",
-  },
-  {
-    id: "4",
-    slug: "founders-club",
-    label: "Founders Club",
-    iconName: "Rocket",
-    customIconUrl: "/FC-logo-short.webp",
-    color: "coral",
-    outcome:
-      "Operations, Marketing, HRM and QC across flagship hackathons, Bootcamp campaigns, and institutional outreach initiatives.",
-    metric: "SRMIST (DEI) · Operations, Mktg & QC",
-  },
-  {
-    id: "5",
-    slug: "product-teardowns",
-    label: "Product Teardowns",
-    iconName: "Search",
-    color: "amber",
-    outcome:
-      "Deep-dives into products I admire — what works, what doesn't, and what I'd change.",
-    metric: "UX & product deconstructions",
-  },
-];
 
 
 const FOLDER_THEMES: Record<
@@ -219,7 +167,7 @@ export default function DesktopFolder({ folder, index, onOpen }: DesktopFolderPr
     } else if (clickCount.current === 2) {
       if (clickTimer.current) clearTimeout(clickTimer.current);
       clickCount.current = 0;
-      window.location.href = folder.slug === "product-teardowns" ? "/teardowns" : `/work/${folder.slug}`;
+      window.location.href = `/work/${folder.slug}`;
     }
   }, [folder, onOpen, dismissHint]);
 
@@ -248,7 +196,7 @@ export default function DesktopFolder({ folder, index, onOpen }: DesktopFolderPr
             className="absolute -top-10 left-1/2 -translate-x-1/2 z-40 whitespace-nowrap px-2.5 py-1 rounded-full bg-accent text-white text-[10px] font-medium shadow-lg pointer-events-none flex items-center gap-1.5"
           >
             <HelpCircle size={12} />
-            <span>Click to open a case study</span>
+            <span>Click to preview published work</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -270,7 +218,7 @@ export default function DesktopFolder({ folder, index, onOpen }: DesktopFolderPr
           damping: 24,
           delay: 0.6 + index * 0.08,
         }}
-        aria-label={`Open ${folder.label} case study`}
+        aria-label={`Preview ${folder.label}`}
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -459,7 +407,7 @@ export default function DesktopFolder({ folder, index, onOpen }: DesktopFolderPr
                       {folder.label}
                     </h3>
                     <p className="text-[10px] font-mono uppercase tracking-wider text-text-tertiary mt-0.5">
-                      Case Study
+                      {folder.kind}
                     </p>
                   </div>
                 </div>
@@ -479,7 +427,7 @@ export default function DesktopFolder({ folder, index, onOpen }: DesktopFolderPr
                     href={`/work/${folder.slug}`}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-accent-hover transition-colors group/link"
                   >
-                    Open full case study
+                    Open document
                     <ArrowRight
                       size={13}
                       className="group-hover/link:translate-x-0.5 transition-transform"

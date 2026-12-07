@@ -4,7 +4,15 @@ import { useState, useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Sparkles, MapPin } from "lucide-react";
 
-export default function PhotoWidget() {
+export default function PhotoWidget({
+  role = "",
+  location = "",
+  status = "",
+}: {
+  role?: string;
+  location?: string;
+  status?: string;
+}) {
   const cardRef = useRef<HTMLDivElement>(null);
 
   // 3D tilt tracking (max 6deg)
@@ -66,10 +74,12 @@ export default function PhotoWidget() {
             alt="Josh"
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="absolute bottom-2 left-2 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-md text-[10px] text-white font-medium border border-white/10">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Active</span>
-          </div>
+          {status && (
+            <div className="absolute bottom-2 left-2 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-md text-[10px] text-white font-medium border border-white/10">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>{status}</span>
+            </div>
+          )}
         </div>
 
         {/* Caption & details */}
@@ -78,13 +88,13 @@ export default function PhotoWidget() {
             <span>Josh</span>
             <Sparkles size={12} className="text-accent" />
           </div>
-          <p className="text-[11px] text-text-secondary mt-0.5 leading-tight font-medium">
-            Building 0→1 products @ SRMIST
-          </p>
-          <div className="flex items-center justify-center gap-1 text-[10px] text-text-tertiary font-mono mt-1">
-            <MapPin size={10} />
-            <span>Founders Club · AlienHouse</span>
-          </div>
+          {role && <p className="text-[11px] text-text-secondary mt-0.5 leading-tight font-medium">{role}</p>}
+          {location && (
+            <div className="flex items-center justify-center gap-1 text-[10px] text-text-tertiary font-mono mt-1">
+              <MapPin size={10} />
+              <span>{location}</span>
+            </div>
+          )}
         </div>
 
         <div className="absolute top-1 right-2 text-[9px] text-text-tertiary opacity-0 group-hover:opacity-60 transition-opacity">

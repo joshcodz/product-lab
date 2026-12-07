@@ -1,12 +1,10 @@
 import Hero from "@/components/hero/Hero";
-import PillarStack from "@/components/work/PillarStack";
-import Achievements from "@/components/achievements/Achievements";
-import RecognitionMarquee from "@/components/work/RecognitionMarquee";
 import ProjectsGrid from "@/components/work/ProjectsGrid";
 import AboutWindow from "@/components/about/AboutWindow";
 import FooterSection from "@/components/footer/FooterSection";
-import { getAllConfig } from "@/lib/db";
+import { getAllConfig, getAllContentItems, getAllProjects } from "@/lib/db";
 import { DEFAULT_SITE_CONFIG } from "@/lib/siteDefaults";
+import type { FolderData, FolderColor } from "@/components/hero/DesktopFolder";
 
 export const revalidate = 0;
 
@@ -19,40 +17,84 @@ export default async function HomePage() {
     console.warn("Could not query DB in HomePage, using defaults", err);
   }
 
+  let workItems: {
+    id: string;
+    title: string;
+    description: string;
+    kind: string;
+    href: string;
+    coverUrl?: string;
+  }[] = [];
+  let folders: FolderData[] = [];
+  const [projectResult, contentResult] = await Promise.allSettled([
+    getAllProjects(),
+    getAllContentItems(),
+  ]);
+  const projects =
+    projectResult.status === "fulfilled" ? projectResult.value : [];
+  const contentItems =
+    contentResult.status === "fulfilled" ? contentResult.value : [];
+  if (projectResult.status === "rejected") {
+    console.warn("Could not load projects", projectResult.reason);
+  }
+  if (contentResult.status === "rejected") {
+    console.warn("Could not load published content", contentResult.reason);
+  }
+  const colors: FolderColor[] = ["teal", "violet", "mint", "sky", "coral", "amber"];
+  folders = [
+    ...contentItems.map((item, index) => ({
+      id: `content-${item.id}`,
+      slug: item.slug,
+      label: item.title,
+      kind: item.kind,
+      author: item.author,
+      iconName: item.kind === "Case Study" ? "BarChart3" as const : item.kind === "PRD" ? "Zap" as const : "Search" as const,
+      color: colors[index % colors.length] || "teal",
+      outcome: `${item.kind} by ${item.author}`,
+      metric: item.kind,
+    })),
+    ...projects.map((project, index) => ({
+      id: `project-${project.id}`,
+      slug: project.slug,
+      label: project.title,
+      kind: "Project" as const,
+      author: "Project",
+      iconName: "Building2" as const,
+      color: colors[(contentItems.length + index) % colors.length] || "teal",
+      outcome: project.headline || project.description,
+      metric: project.label || "Project",
+    })),
+  ];
+  workItems = folders.map((folder) => ({
+    id: folder.id,
+    title: folder.label,
+    description: folder.outcome,
+    kind: folder.kind,
+    href: `/work/${folder.slug}`,
+    ...(folder.id.startsWith("content-")
+      ? { coverUrl: `/api/content/${folder.slug}/cover` }
+      : {}),
+  }));
+
   return (
     <main className="min-h-screen flex flex-col bg-bg text-text-primary selection:bg-accent/20 selection:text-accent">
       {/* ═══════════════════════════════════════════════════════
           1. HERO: Interactive Desktop OS
           ═══════════════════════════════════════════════════════ */}
-      <Hero config={config} />
+      <Hero config={config} folders={folders} />
 
       {/* ═══════════════════════════════════════════════════════
-          2. PILLAR STACK: Scroll-driven PM Superpowers
+          2. ALL WORK: Published documents and projects
           ═══════════════════════════════════════════════════════ */}
-      <PillarStack />
+      <ProjectsGrid items={workItems} />
 
       {/* ═══════════════════════════════════════════════════════
-          3. ACHIEVEMENTS: 3D Tilt Badge Cards
-          ═══════════════════════════════════════════════════════ */}
-      <Achievements />
-
-      {/* ═══════════════════════════════════════════════════════
-          4. IN THE WILD: Published Writing & Marquee
-          ═══════════════════════════════════════════════════════ */}
-      <RecognitionMarquee />
-
-      {/* ═══════════════════════════════════════════════════════
-          5. ALL WORK: Projects Grid with Category Filters
-          ═══════════════════════════════════════════════════════ */}
-      <ProjectsGrid />
-
-      {/* ═══════════════════════════════════════════════════════
-          6. ABOUT: "about-me.txt" Terminal / Notepad Window
+          3. ABOUT: "about-me.txt" Terminal / Notepad Window
           ═══════════════════════════════════════════════════════ */}
       <AboutWindow config={config} />
 
       {/* ═══════════════════════════════════════════════════════
-          7. FOOTER / CONTACT: Big Typography & Social Hub
+          4. FOOTER / CONTACT: Big Typography & Social Hub
           ═══════════════════════════════════════════════════════ */}
       <FooterSection config={config} />
     </main>
