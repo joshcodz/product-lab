@@ -56,7 +56,7 @@ function renderPage(
     task: page.render({
       canvasContext: context,
       viewport,
-      background: "#ffffff",
+      background: "rgba(0, 0, 0, 0)",
     }),
   };
 }
