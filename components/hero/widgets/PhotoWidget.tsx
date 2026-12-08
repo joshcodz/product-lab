@@ -70,7 +70,7 @@ export default function PhotoWidget({
         {/* Photo frame */}
         <div className="relative w-full aspect-square rounded-2xl overflow-hidden mb-2.5 bg-gradient-to-tr from-accent/20 via-lavender/30 to-mint/20 border border-border-glass">
           <img
-            src="/josh.jpg"
+            src="/IMG_20251009_191941676_HDR_AE.jpg"
             alt="Josh"
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />

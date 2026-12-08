@@ -97,7 +97,7 @@ export default function AboutWindow({ config = {} }: AboutWindowProps) {
             <div className="w-full max-w-sm rounded-3xl glass-heavy p-4 border border-border-glass shadow-xl relative group">
               <div className="relative aspect-4/5 rounded-2xl overflow-hidden bg-bg-secondary border border-border-glass">
                 <img
-                  src="/josh.jpg"
+                  src="/IMG_20251009_191941676_HDR_AE.jpg"
                   alt="Josh portrait"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
