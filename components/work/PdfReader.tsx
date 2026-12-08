@@ -31,8 +31,6 @@ function renderPage(
   page: PDFPageProxy,
   canvas: HTMLCanvasElement,
   width: number,
-  foreground: string,
-  background: string,
 ) {
   const baseViewport = page.getViewport({ scale: 1 });
   const scale = Math.min(width, 920) / baseViewport.width;
@@ -58,8 +56,7 @@ function renderPage(
     task: page.render({
       canvasContext: context,
       viewport,
-      background: "rgba(0, 0, 0, 0)",
-      pageColors: { foreground, background },
+      background: "#ffffff",
     }),
   };
 }
@@ -103,17 +100,9 @@ function PdfPageCanvas({
       try {
         const page = await document.getPage(pageNumber);
         const canvas = canvasRef.current;
-        const wrapper = wrapperRef.current;
-        if (!canvas || !wrapper || cancelled) return;
+        if (!canvas || cancelled) return;
 
-        const theme = getComputedStyle(wrapper);
-        const rendered = renderPage(
-          page,
-          canvas,
-          displayWidth,
-          theme.color,
-          theme.getPropertyValue("--color-bg").trim(),
-        );
+        const rendered = renderPage(page, canvas, displayWidth);
         renderTask = rendered.task;
         await renderTask.promise;
         if (cancelled) return;
