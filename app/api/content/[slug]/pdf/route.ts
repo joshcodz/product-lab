@@ -22,7 +22,7 @@ export async function GET(
         "Content-Type": "application/pdf",
         "Content-Disposition": `${request.nextUrl.searchParams.get("download") === "1" ? "attachment" : "inline"}; filename="${item.pdf_filename.replace(/[^\x20-\x7E"\\]/g, "_").replace(/["\\]/g, "_")}"`,
         "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "public, max-age=3600",
+        "Cache-Control": "no-cache, must-revalidate",
       },
     });
   } catch (error) {

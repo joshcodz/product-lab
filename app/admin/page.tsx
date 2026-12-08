@@ -548,6 +548,16 @@ export default function AdminPage() {
     const [kind, setKind] = useState<ContentKind>("Case Study");
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState("");
+    const [editingId, setEditingId] = useState<number | null>(null);
+    const [editValues, setEditValues] = useState<{
+      title: string;
+      author: string;
+      kind: ContentKind;
+    } | null>(null);
+    const [replacementPdf, setReplacementPdf] = useState<File | null>(null);
+    const [replacementCover, setReplacementCover] = useState<File | null>(null);
+    const [editError, setEditError] = useState("");
+    const [savingEdit, setSavingEdit] = useState(false);
 
     function selectPdf(file?: File) {
       if (!file) return;
@@ -597,6 +607,57 @@ export default function AdminPage() {
         setUploadError("Could not reach the server. Your PDF has not been published.");
       } finally {
         setUploading(false);
+      }
+    }
+
+    function startEditing(item: ContentItem) {
+      setEditingId(item.id);
+      setEditValues({ title: item.title, author: item.author, kind: item.kind });
+      setReplacementPdf(null);
+      setReplacementCover(null);
+      setEditError("");
+    }
+
+    function cancelEditing() {
+      setEditingId(null);
+      setEditValues(null);
+      setReplacementPdf(null);
+      setReplacementCover(null);
+      setEditError("");
+    }
+
+    async function saveEdit(e: FormEvent, item: ContentItem) {
+      e.preventDefault();
+      if (!editValues) return;
+
+      setSavingEdit(true);
+      setEditError("");
+      const formData = new FormData();
+      formData.set("title", editValues.title);
+      formData.set("author", editValues.author);
+      formData.set("kind", editValues.kind);
+      if (replacementPdf) formData.set("pdf", replacementPdf);
+      if (replacementCover) formData.set("cover", replacementCover);
+
+      try {
+        const res = await fetch(`/api/content/${encodeURIComponent(item.slug)}`, {
+          method: "PUT",
+          body: formData,
+        });
+        const result = await res.json();
+        if (!res.ok) {
+          setEditError(result.error || "Failed to update this item.");
+          return;
+        }
+        setContentItems((current) =>
+          current.map((entry) => (entry.id === item.id ? result : entry))
+        );
+        cancelEditing();
+        showToast("Published content updated");
+      } catch {
+        setEditError("Could not reach the server. Your changes have not been saved.");
+      } finally {
+        setSavingEdit(false);
       }
     }
 
@@ -718,26 +779,154 @@ export default function AdminPage() {
               {contentItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-4 rounded-lg border border-[#EBEBEB] px-4 py-3"
+                  className="rounded-lg border border-[#EBEBEB] px-4 py-3"
                 >
-                  <div className="min-w-0">
-                    <a
-                      href={`/work/${item.slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block truncate text-sm font-medium text-[#111111] hover:underline"
-                    >
-                      {item.title}
-                    </a>
-                    <span className="text-xs text-[#777777]">{item.kind} · {item.author}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => removeItem(item)}
-                    className="shrink-0 rounded border border-red-200 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50"
-                  >
-                    Delete
-                  </button>
+                  {editingId === item.id && editValues ? (
+                    <form onSubmit={(event) => saveEdit(event, item)} className="space-y-4">
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <label className="flex flex-col gap-1.5 text-xs font-semibold text-[#555555]">
+                          Title
+                          <input
+                            required
+                            maxLength={200}
+                            value={editValues.title}
+                            onChange={(event) =>
+                              setEditValues({ ...editValues, title: event.target.value })
+                            }
+                            className="rounded-md border border-[#DCDCDC] px-3 py-2 text-sm text-[#111111]"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-1.5 text-xs font-semibold text-[#555555]">
+                          Author
+                          <input
+                            required
+                            maxLength={120}
+                            value={editValues.author}
+                            onChange={(event) =>
+                              setEditValues({ ...editValues, author: event.target.value })
+                            }
+                            className="rounded-md border border-[#DCDCDC] px-3 py-2 text-sm text-[#111111]"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-1.5 text-xs font-semibold text-[#555555]">
+                          Content type
+                          <select
+                            value={editValues.kind}
+                            onChange={(event) =>
+                              setEditValues({
+                                ...editValues,
+                                kind: event.target.value as ContentKind,
+                              })
+                            }
+                            className="rounded-md border border-[#DCDCDC] bg-white px-3 py-2 text-sm text-[#111111]"
+                          >
+                            {CONTENT_KINDS.map((contentKind) => (
+                              <option key={contentKind} value={contentKind}>{contentKind}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="flex flex-col gap-1.5 text-xs font-semibold text-[#555555]">
+                          Replace PDF
+                          <input
+                            type="file"
+                            accept="application/pdf,.pdf"
+                            onChange={(event) => {
+                              const file = event.target.files?.[0] || null;
+                              if (file && (file.size > 3 * 1024 * 1024 ||
+                                (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")))) {
+                                setEditError("Choose a PDF file up to 3 MB.");
+                                setReplacementPdf(null);
+                                return;
+                              }
+                              setReplacementPdf(file);
+                              setEditError("");
+                            }}
+                            className="rounded-md border border-[#DCDCDC] bg-white px-3 py-2 text-sm text-[#111111]"
+                          />
+                          <span className="font-normal text-[#777777]">
+                            {replacementPdf ? replacementPdf.name : `Current: ${item.pdf_filename} · leave empty to keep`}
+                          </span>
+                        </label>
+                        <label className="flex flex-col gap-1.5 text-xs font-semibold text-[#555555]">
+                          Replace cover image
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={(event) => {
+                              const file = event.target.files?.[0] || null;
+                              if (file && file.size > 1024 * 1024) {
+                                setEditError("Choose a cover image up to 1 MB.");
+                                setReplacementCover(null);
+                                return;
+                              }
+                              setReplacementCover(file);
+                              setEditError("");
+                            }}
+                            className="rounded-md border border-[#DCDCDC] bg-white px-3 py-2 text-sm text-[#111111]"
+                          />
+                          <span className="font-normal text-[#777777]">
+                            {replacementCover ? replacementCover.name : "JPEG, PNG, or WebP · up to 1 MB · leave empty to keep"}
+                          </span>
+                        </label>
+                      </div>
+                      {editError && <p role="alert" className="text-sm text-red-600">{editError}</p>}
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="submit"
+                          disabled={savingEdit || Boolean(editError)}
+                          className="rounded-lg bg-[#111111] px-4 py-2 text-xs font-medium text-white hover:bg-[#333333] disabled:opacity-50"
+                        >
+                          {savingEdit ? "Saving…" : "Save changes"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={cancelEditing}
+                          disabled={savingEdit}
+                          className="px-3 py-2 text-xs text-[#666666] hover:text-[#111111]"
+                        >
+                          Cancel
+                        </button>
+                        <a
+                          href={`/work/${item.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ml-auto text-xs text-[#666666] hover:text-[#111111] hover:underline"
+                        >
+                          View live page
+                        </a>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <a
+                          href={`/work/${item.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block truncate text-sm font-medium text-[#111111] hover:underline"
+                        >
+                          {item.title}
+                        </a>
+                        <span className="text-xs text-[#777777]">{item.kind} · {item.author}</span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => startEditing(item)}
+                          className="rounded border border-[#DCDCDC] px-3 py-1.5 text-xs text-[#333333] hover:bg-[#FAFAFA]"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item)}
+                          className="rounded border border-red-200 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

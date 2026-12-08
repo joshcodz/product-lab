@@ -21,7 +21,7 @@ export async function GET(
       headers: {
         "Content-Type": item.cover_mime,
         "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "public, max-age=86400",
+        "Cache-Control": "no-cache, must-revalidate",
       },
     });
   } catch (error) {
