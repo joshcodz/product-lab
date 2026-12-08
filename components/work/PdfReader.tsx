@@ -1,17 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  Minus,
-  Palette,
-  Plus,
-} from "lucide-react";
-import { Document, Page, pdfjs } from "react-pdf";
-import "react-pdf/dist/Page/AnnotationLayer.css";
-import "react-pdf/dist/Page/TextLayer.css";
+import { Download, Palette } from "lucide-react";
+import { pdfjs } from "react-pdf";
+import type {
+  PDFDocumentProxy,
+  PDFPageProxy,
+} from "pdfjs-dist/types/src/display/api";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
@@ -20,48 +15,212 @@ interface PdfReaderProps {
   url: string;
 }
 
-export default function PdfReader({ title, url }: PdfReaderProps) {
-  const viewerRef = useRef<HTMLDivElement>(null);
-  const [viewerWidth, setViewerWidth] = useState(0);
-  const [pageCount, setPageCount] = useState(0);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [scale, setScale] = useState(1);
-  const [matchWebsite, setMatchWebsite] = useState(true);
+interface PdfPageSize {
+  width: number;
+  height: number;
+}
+
+interface PdfPageCanvasProps {
+  document: PDFDocumentProxy;
+  pageNumber: number;
+  pageSize: PdfPageSize;
+  width: number;
+}
+
+function renderPage(
+  page: PDFPageProxy,
+  canvas: HTMLCanvasElement,
+  width: number,
+  foreground: string,
+  background: string,
+) {
+  const baseViewport = page.getViewport({ scale: 1 });
+  const scale = Math.min(width, 920) / baseViewport.width;
+  const resolutionScale = Math.min(
+    Math.max(window.devicePixelRatio || 1, 1.5),
+    2,
+  );
+  const viewport = page.getViewport({
+    scale: scale * resolutionScale,
+  });
+  const context = canvas.getContext("2d", {
+    alpha: true,
+  });
+  if (!context) throw new Error("Could not create a canvas for the PDF page.");
+
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  canvas.style.width = `${Math.ceil(baseViewport.width * scale)}px`;
+  canvas.style.height = `${Math.ceil(baseViewport.height * scale)}px`;
+
+  return {
+    viewport,
+    task: page.render({
+      canvasContext: context,
+      viewport,
+      background: "rgba(0, 0, 0, 0)",
+      pageColors: { foreground, background },
+    }),
+  };
+}
+
+function PdfPageCanvas({
+  document,
+  pageNumber,
+  pageSize,
+  width,
+}: PdfPageCanvasProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [isNearViewport, setIsNearViewport] = useState(false);
+  const [renderError, setRenderError] = useState(false);
+  const displayWidth = Math.min(width, 920);
 
   useEffect(() => {
-    const viewer = viewerRef.current;
-    if (!viewer) return;
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
 
-    const observer = new ResizeObserver(([entry]) => {
-      setViewerWidth(entry.contentRect.width);
-    });
-    observer.observe(viewer);
-
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "1000px 0px" },
+    );
+    observer.observe(wrapper);
     return () => observer.disconnect();
   }, []);
 
-  const pageWidth = Math.max(240, Math.min(viewerWidth - 48, 920) * scale);
-  const toolbarTheme = matchWebsite
-    ? "border-border-glass bg-bg-secondary/80 text-text-primary"
-    : "border-slate-300 bg-slate-100 text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
-  const stageTheme = matchWebsite
-    ? "bg-bg-tertiary/50"
-    : "bg-slate-200 dark:bg-slate-950";
+  useEffect(() => {
+    if (!isNearViewport || displayWidth <= 0) return;
 
-  function reportPdfError(error: Error) {
-    console.error("Could not render PDF document", error);
-  }
+    let cancelled = false;
+    let renderTask: ReturnType<PDFPageProxy["render"]> | undefined;
+
+    async function render() {
+      try {
+        const page = await document.getPage(pageNumber);
+        const canvas = canvasRef.current;
+        const wrapper = wrapperRef.current;
+        if (!canvas || !wrapper || cancelled) return;
+
+        const theme = getComputedStyle(wrapper);
+        const rendered = renderPage(
+          page,
+          canvas,
+          displayWidth,
+          theme.color,
+          theme.getPropertyValue("--color-bg").trim(),
+        );
+        renderTask = rendered.task;
+        await renderTask.promise;
+        if (cancelled) return;
+      } catch (error) {
+        if (cancelled) return;
+        console.error(`Could not render PDF page ${pageNumber}`, error);
+        setRenderError(true);
+      }
+    }
+
+    void render();
+    return () => {
+      cancelled = true;
+      renderTask?.cancel();
+    };
+  }, [document, displayWidth, isNearViewport, pageNumber]);
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border-glass bg-surface shadow-lg">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-glass px-4 py-3">
-        <div className="flex items-center gap-2 text-sm font-semibold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-muted text-accent">
-            <Palette size={16} />
+    <div
+      ref={wrapperRef}
+      className="mx-auto w-full max-w-[920px] text-text-primary"
+      style={{
+        aspectRatio: `${pageSize.width} / ${pageSize.height}`,
+        maxHeight: `${(displayWidth * pageSize.height) / pageSize.width}px`,
+      }}
+      aria-label={`Document page ${pageNumber}`}
+    >
+      {renderError ? (
+        <p className="py-8 text-center text-sm text-text-secondary" role="status">
+          This page couldn&apos;t be displayed.
+        </p>
+      ) : (
+        <canvas
+          ref={canvasRef}
+          className="mx-auto block h-auto max-w-full"
+          role="img"
+          aria-label={`Page ${pageNumber} of the document`}
+        />
+      )}
+    </div>
+  );
+}
+
+export default function PdfReader({ title, url }: PdfReaderProps) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [contentWidth, setContentWidth] = useState(0);
+  const [pdfDocument, setPdfDocument] = useState<PDFDocumentProxy | null>(null);
+  const [pageSizes, setPageSizes] = useState<PdfPageSize[]>([]);
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    const container = contentRef.current;
+    if (!container) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      setContentWidth(entry.contentRect.width);
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [pdfDocument]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setPdfDocument(null);
+    setPageSizes([]);
+    setLoadError(false);
+    const loadingTask = pdfjs.getDocument(url);
+
+    async function loadDocument() {
+      try {
+        const document = await loadingTask.promise;
+        const sizes: PdfPageSize[] = [];
+
+        for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+          const page = await document.getPage(pageNumber);
+          const viewport = page.getViewport({ scale: 1 });
+          sizes.push({ width: viewport.width, height: viewport.height });
+        }
+
+        if (!cancelled) {
+          setPdfDocument(document);
+          setPageSizes(sizes);
+        }
+      } catch (error) {
+        if (cancelled) return;
+        console.error("Could not load PDF document", error);
+        setLoadError(true);
+      }
+    }
+
+    void loadDocument();
+    return () => {
+      cancelled = true;
+      void loadingTask.destroy();
+    };
+  }, [url]);
+
+  return (
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-glass pb-4">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-muted text-accent">
+            <Palette size={17} />
           </span>
           <div>
-            <p>Read the full document</p>
-            <p className="max-w-[min(60vw,28rem)] truncate text-xs font-normal text-text-secondary">
+            <p className="text-sm font-semibold text-text-primary">Case study</p>
+            <p className="max-w-[min(60vw,36rem)] truncate text-xs text-text-secondary">
               {title}
             </p>
           </div>
@@ -76,121 +235,40 @@ export default function PdfReader({ title, url }: PdfReaderProps) {
         </a>
       </div>
 
-      <div
-        className={`flex flex-wrap items-center justify-between gap-3 border-b px-3 py-2 ${toolbarTheme}`}
-      >
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setPageNumber((current) => Math.max(1, current - 1))}
-            disabled={pageNumber <= 1}
-            aria-label="Previous page"
-            className="rounded-lg p-2 transition-colors hover:bg-accent-muted disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <span className="min-w-20 text-center text-xs font-medium tabular-nums">
-            {pageCount ? `${pageNumber} / ${pageCount}` : "— / —"}
-          </span>
-          <button
-            type="button"
-            onClick={() =>
-              setPageNumber((current) => Math.min(pageCount, current + 1))
-            }
-            disabled={!pageCount || pageNumber >= pageCount}
-            aria-label="Next page"
-            className="rounded-lg p-2 transition-colors hover:bg-accent-muted disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ChevronRight size={18} />
-          </button>
+      {pdfDocument && (
+        <div ref={contentRef} className="space-y-10 text-text-primary">
+          {pageSizes.map((pageSize, index) => (
+            <PdfPageCanvas
+              key={index + 1}
+              document={pdfDocument}
+              pageNumber={index + 1}
+              pageSize={pageSize}
+              width={contentWidth}
+            />
+          ))}
         </div>
+      )}
 
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setScale((current) => Math.max(0.7, current - 0.1))}
-            disabled={scale <= 0.7}
-            aria-label="Zoom out"
-            className="rounded-lg p-2 transition-colors hover:bg-accent-muted disabled:cursor-not-allowed disabled:opacity-40"
+      {!pdfDocument && !loadError && (
+        <p className="py-12 text-center text-sm text-text-secondary" role="status">
+          Preparing document…
+        </p>
+      )}
+
+      {loadError && (
+        <div className="space-y-3 rounded-2xl border border-border-glass bg-surface/60 p-6 text-center">
+          <p className="text-sm text-text-primary">
+            This document couldn&apos;t be displayed on the webpage.
+          </p>
+          <a
+            href={`${url}?download=1`}
+            download
+            className="text-sm font-semibold text-accent hover:underline"
           >
-            <Minus size={16} />
-          </button>
-          <span className="min-w-12 text-center text-xs font-medium tabular-nums">
-            {Math.round(scale * 100)}%
-          </span>
-          <button
-            type="button"
-            onClick={() => setScale((current) => Math.min(1.6, current + 0.1))}
-            disabled={scale >= 1.6}
-            aria-label="Zoom in"
-            className="rounded-lg p-2 transition-colors hover:bg-accent-muted disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Plus size={16} />
-          </button>
+            Download the PDF instead
+          </a>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setMatchWebsite((current) => !current)}
-          aria-pressed={matchWebsite}
-          className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-            matchWebsite
-              ? "bg-accent-muted text-accent"
-              : "text-text-secondary hover:bg-bg-tertiary hover:text-text-primary"
-          }`}
-        >
-          {matchWebsite ? "Using site colors" : "Match site colors"}
-        </button>
-      </div>
-
-      <div
-        ref={viewerRef}
-        className={`max-h-[78vh] min-h-96 overflow-auto p-4 transition-colors sm:p-6 ${stageTheme}`}
-      >
-        <Document
-          file={url}
-          onLoadSuccess={({ numPages }) => {
-            setPageCount(numPages);
-            setPageNumber((current) => Math.min(current, numPages));
-          }}
-          onLoadError={reportPdfError}
-          onSourceError={reportPdfError}
-          loading={
-            <p className="py-16 text-center text-sm text-text-secondary" role="status">
-              Loading document…
-            </p>
-          }
-          error={
-            <div className="space-y-3 py-16 text-center">
-              <p className="text-sm text-text-secondary">
-                This document couldn&apos;t be displayed.
-              </p>
-              <a
-                href={`${url}?download=1`}
-                download
-                className="text-sm font-semibold text-accent hover:underline"
-              >
-                Download the PDF instead
-              </a>
-            </div>
-          }
-          className="mx-auto w-max min-w-full"
-        >
-          <Page
-            pageNumber={pageNumber}
-            width={pageWidth}
-            renderAnnotationLayer
-            renderTextLayer
-            loading={
-              <p className="py-16 text-center text-sm text-text-secondary" role="status">
-                Rendering page…
-              </p>
-            }
-            onRenderError={reportPdfError}
-            className="rounded-sm shadow-xl"
-          />
-        </Document>
-      </div>
+      )}
     </section>
   );
 }
