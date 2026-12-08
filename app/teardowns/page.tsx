@@ -54,7 +54,7 @@ export default async function TeardownsPage() {
                 className="group overflow-hidden rounded-2xl border border-border-glass bg-surface transition hover:border-accent/40 hover:shadow-xl"
               >
                 <img
-                  src={`/api/content/${item.slug}/cover`}
+                  src={`/api/content/${item.slug}/cover?v=${item.cover_version}`}
                   alt={`Cover for ${item.title}`}
                   className="h-48 w-full object-cover"
                 />

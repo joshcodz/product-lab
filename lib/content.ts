@@ -9,6 +9,7 @@ export interface ContentItem {
   pdf_filename: string;
   pdf_size: number;
   cover_mime: string;
+  cover_version: string;
   created_at: string;
 }
 

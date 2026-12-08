@@ -60,7 +60,8 @@ export interface UpdatedContentItem {
 
 export async function getAllContentItems(): Promise<ContentItem[]> {
   return (await sql`
-    SELECT id, title, author, slug, kind, pdf_filename, pdf_size, cover_mime, created_at
+    SELECT id, title, author, slug, kind, pdf_filename, pdf_size, cover_mime,
+           md5(cover_data) AS cover_version, created_at
     FROM content_items
     ORDER BY created_at DESC
   `) as ContentItem[];
@@ -68,7 +69,8 @@ export async function getAllContentItems(): Promise<ContentItem[]> {
 
 export async function getContentItemBySlug(slug: string): Promise<ContentItem | null> {
   const rows = await sql`
-    SELECT id, title, author, slug, kind, pdf_filename, pdf_size, cover_mime, created_at
+    SELECT id, title, author, slug, kind, pdf_filename, pdf_size, cover_mime,
+           md5(cover_data) AS cover_version, created_at
     FROM content_items WHERE slug = ${slug}
   `;
   return (rows[0] as ContentItem) ?? null;
@@ -92,7 +94,8 @@ export async function createContentItem(data: NewContentItem): Promise<ContentIt
     VALUES
       (${data.title}, ${data.author}, ${data.slug}, ${data.kind}, ${data.pdf_filename},
        ${data.pdf_size}, ${data.pdf_data}, ${data.cover_mime}, ${data.cover_data})
-    RETURNING id, title, author, slug, kind, pdf_filename, pdf_size, cover_mime, created_at
+    RETURNING id, title, author, slug, kind, pdf_filename, pdf_size, cover_mime,
+              md5(cover_data) AS cover_version, created_at
   `;
   return rows[0] as ContentItem;
 }
@@ -113,7 +116,8 @@ export async function updateContentItem(
         cover_mime = COALESCE(${data.cover_mime ?? null}, cover_mime),
         cover_data = COALESCE(${data.cover_data ?? null}, cover_data)
     WHERE slug = ${currentSlug}
-    RETURNING id, title, author, slug, kind, pdf_filename, pdf_size, cover_mime, created_at
+    RETURNING id, title, author, slug, kind, pdf_filename, pdf_size, cover_mime,
+              md5(cover_data) AS cover_version, created_at
   `;
   return rows[0] as ContentItem;
 }

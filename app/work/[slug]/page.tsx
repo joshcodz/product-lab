@@ -44,7 +44,7 @@ export default async function WorkPage({ params }: Props) {
             author: item.author,
             kind: item.kind,
             pdfUrl: `/api/content/${item.slug}/pdf`,
-            coverUrl: `/api/content/${item.slug}/cover`,
+            coverUrl: `/api/content/${item.slug}/cover?v=${item.cover_version}`,
           }}
         />
       );

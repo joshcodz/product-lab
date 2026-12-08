@@ -72,7 +72,11 @@ export default async function HomePage() {
     kind: folder.kind,
     href: `/work/${folder.slug}`,
     ...(folder.id.startsWith("content-")
-      ? { coverUrl: `/api/content/${folder.slug}/cover` }
+      ? {
+          coverUrl: `/api/content/${folder.slug}/cover?v=${
+            contentItems.find((item) => item.slug === folder.slug)?.cover_version ?? ""
+          }`,
+        }
       : {}),
   }));
 
