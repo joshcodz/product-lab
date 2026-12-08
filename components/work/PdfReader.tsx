@@ -27,6 +27,54 @@ interface PdfPageCanvasProps {
   width: number;
 }
 
+function removeWhitePageBackground(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not create a canvas for the PDF page.");
+
+  const { width, height } = canvas;
+  const image = context.getImageData(0, 0, width, height);
+  const pixels = image.data;
+  const queue = new Uint32Array(width * height);
+  let head = 0;
+  let tail = 0;
+
+  function enqueueWhitePixel(pixel: number) {
+    const offset = pixel * 4;
+    if (
+      pixels[offset + 3] !== 0 &&
+      pixels[offset] >= 250 &&
+      pixels[offset + 1] >= 250 &&
+      pixels[offset + 2] >= 250
+    ) {
+      pixels[offset + 3] = 0;
+      queue[tail] = pixel;
+      tail += 1;
+    }
+  }
+
+  for (let x = 0; x < width; x += 1) {
+    enqueueWhitePixel(x);
+    enqueueWhitePixel((height - 1) * width + x);
+  }
+  for (let y = 0; y < height; y += 1) {
+    enqueueWhitePixel(y * width);
+    enqueueWhitePixel(y * width + width - 1);
+  }
+
+  while (head < tail) {
+    const pixel = queue[head];
+    head += 1;
+    const x = pixel % width;
+    const y = Math.floor(pixel / width);
+    if (x > 0) enqueueWhitePixel(pixel - 1);
+    if (x + 1 < width) enqueueWhitePixel(pixel + 1);
+    if (y > 0) enqueueWhitePixel(pixel - width);
+    if (y + 1 < height) enqueueWhitePixel(pixel + width);
+  }
+
+  context.putImageData(image, 0, 0);
+}
+
 function renderPage(
   page: PDFPageProxy,
   canvas: HTMLCanvasElement,
@@ -106,6 +154,7 @@ function PdfPageCanvas({
         renderTask = rendered.task;
         await renderTask.promise;
         if (cancelled) return;
+        removeWhitePageBackground(canvas);
       } catch (error) {
         if (cancelled) return;
         console.error(`Could not render PDF page ${pageNumber}`, error);
