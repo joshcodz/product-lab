@@ -285,12 +285,12 @@ export default function Dock({ config, folders }: DockProps) {
       >
         <nav
           aria-label="Applications dock"
-          className="flex items-end gap-1.5 px-3 py-2 rounded-2xl glass-heavy border border-border-glass shadow-xl"
+          className="flex items-end gap-3 px-4 py-2 rounded-2xl glass-heavy border border-border-glass shadow-xl"
           onMouseMove={(e) => mouseX.set(e.clientX)}
           onMouseLeave={() => mouseX.set(Infinity)}
         >
           {/* GROUP 1: Terminal */}
-          <div className="flex items-end gap-1.5" role="group" aria-label="Terminal">
+          <div className="flex items-end gap-3" role="group" aria-label="Terminal">
             {GROUP_1_ITEMS.map((item) => (
               <DockButton
                 key={item.id}
@@ -305,10 +305,10 @@ export default function Dock({ config, folders }: DockProps) {
           </div>
 
           {/* Divider between Group 1 & Group 2 */}
-          <div className="w-px h-6 bg-border-glass mx-1 self-center" aria-hidden="true" />
+          <div className="w-px h-6 bg-border-glass mx-1.5 self-center" aria-hidden="true" />
 
           {/* GROUP 2: Guestbook */}
-          <div className="flex items-end gap-1.5" role="group" aria-label="Guestbook">
+          <div className="flex items-end gap-3" role="group" aria-label="Guestbook">
             {GROUP_2_ITEMS.map((item) => (
               <DockButton
                 key={item.id}
@@ -323,10 +323,10 @@ export default function Dock({ config, folders }: DockProps) {
           </div>
 
           {/* Divider between Group 2 & Group 3 */}
-          <div className="w-px h-6 bg-border-glass mx-1 self-center" aria-hidden="true" />
+          <div className="w-px h-6 bg-border-glass mx-1.5 self-center" aria-hidden="true" />
 
           {/* GROUP 3: Contact & proof */}
-          <div className="flex items-end gap-1.5" role="group" aria-label="Contact and proof">
+          <div className="flex items-end gap-3" role="group" aria-label="Contact and proof">
             {contactItems.map((item) => (
               <DockButton
                 key={item.id}

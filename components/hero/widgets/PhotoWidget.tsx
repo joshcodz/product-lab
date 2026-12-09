@@ -1,7 +1,13 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { useRef, useState } from "react";
+import {
+  motion,
+  useMotionValue,
+  useMotionTemplate,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { Sparkles, MapPin } from "lucide-react";
 
 export default function PhotoWidget({
@@ -14,6 +20,7 @@ export default function PhotoWidget({
   status?: string;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const [foilActive, setFoilActive] = useState(false);
 
   // 3D tilt tracking (max 6deg)
   const x = useMotionValue(0);
@@ -25,9 +32,14 @@ export default function PhotoWidget({
   const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["6deg", "-6deg"]);
   const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-6deg", "6deg"]);
   const glareOpacity = useTransform(mouseXSpring, [-0.5, 0, 0.5], [0.15, 0, 0.15]);
+  const foilX = useTransform(mouseXSpring, [-0.5, 0.5], ["0%", "100%"]);
+  const foilY = useTransform(mouseYSpring, [-0.5, 0.5], ["0%", "100%"]);
+  const foilAngle = useTransform(mouseXSpring, [-0.5, 0.5], ["0deg", "360deg"]);
+  const foilBackground = useMotionTemplate`radial-gradient(circle at ${foilX} ${foilY}, rgba(255, 255, 255, 0.24), transparent 34%), conic-gradient(from ${foilAngle} at ${foilX} ${foilY}, rgba(255, 72, 179, 0.52), rgba(255, 224, 102, 0.48), rgba(83, 240, 218, 0.55), rgba(123, 123, 255, 0.52), rgba(255, 72, 179, 0.52))`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
+    setFoilActive(true);
     const rect = cardRef.current.getBoundingClientRect();
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
@@ -36,6 +48,7 @@ export default function PhotoWidget({
   };
 
   const handleMouseLeave = () => {
+    setFoilActive(false);
     x.set(0);
     y.set(0);
   };
@@ -58,10 +71,19 @@ export default function PhotoWidget({
         tabIndex={0}
         aria-label="Photo widget"
       >
+        {/* Pointer-reactive holographic foil */}
+        <motion.div
+          aria-hidden="true"
+          style={{ background: foilBackground }}
+          animate={{ opacity: foilActive ? 0.72 : 0 }}
+          transition={{ duration: 0.2 }}
+          className="absolute inset-0 z-10 rounded-3xl pointer-events-none mix-blend-screen"
+        />
+
         {/* Soft Glare on 3D Tilt */}
         <motion.div
           style={{ opacity: glareOpacity }}
-          className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-transparent pointer-events-none z-20"
+          className="absolute inset-0 z-20 rounded-3xl bg-gradient-to-tr from-transparent via-white/20 to-transparent pointer-events-none"
         />
 
         {/* Decorative washi tape on top */}

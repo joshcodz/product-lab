@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { ArrowUpRight, FileText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileText } from "lucide-react";
 
 export interface WorkCardData {
   id: string;
@@ -16,12 +16,35 @@ export interface WorkCardData {
 
 const CATEGORIES = ["All", "Case Study", "PRD", "Teardown", "Project"];
 
-export default function ProjectsGrid({ items }: { items: WorkCardData[] }) {
+interface ProjectsGridProps {
+  items: WorkCardData[];
+  featuredLimit?: number;
+  archiveHref?: string;
+  title?: string;
+  description?: string;
+}
+
+export default function ProjectsGrid({
+  items,
+  featuredLimit,
+  archiveHref,
+  title = "Case studies, PRDs & teardowns",
+  description = "Published work and product documents.",
+}: ProjectsGridProps) {
   const [activeFilter, setActiveFilter] = useState("All");
   const filteredItems = useMemo(
     () => items.filter((item) => activeFilter === "All" || item.kind === activeFilter),
     [activeFilter, items]
   );
+  const visibleItems = featuredLimit
+    ? filteredItems.slice(0, featuredLimit)
+    : filteredItems;
+  const showArchiveCard =
+    featuredLimit !== undefined &&
+    featuredLimit > 0 &&
+    Boolean(archiveHref) &&
+    filteredItems.length > featuredLimit;
+  const remainingCount = filteredItems.length - (featuredLimit ?? 0);
 
   return (
     <section id="projects" className="section-padding bg-bg">
@@ -32,10 +55,10 @@ export default function ProjectsGrid({ items }: { items: WorkCardData[] }) {
               <span>Work &amp; Writing</span>
             </div>
             <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-text-primary">
-              Case studies, PRDs &amp; teardowns
+              {title}
             </h2>
             <p className="text-text-secondary text-base mt-2">
-              Published work and product documents.
+              {description}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -67,7 +90,7 @@ export default function ProjectsGrid({ items }: { items: WorkCardData[] }) {
         ) : (
           <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <AnimatePresence>
-              {filteredItems.map((item) => (
+              {visibleItems.map((item) => (
                 <motion.article
                   key={item.id}
                   layout
@@ -113,6 +136,41 @@ export default function ProjectsGrid({ items }: { items: WorkCardData[] }) {
                   </Link>
                 </motion.article>
               ))}
+              {showArchiveCard && (
+                <motion.article
+                  key="more-work"
+                  layout
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.25 }}
+                  className="group min-h-[22rem] rounded-2xl border border-accent/25 bg-accent-muted/30 overflow-hidden shadow-xs transition-all hover-lift hover:border-accent/50"
+                >
+                  <Link
+                    href={archiveHref!}
+                    className="flex h-full flex-col items-start justify-between p-6 sm:p-8"
+                  >
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-accent">
+                      <ArrowRight size={22} />
+                    </div>
+                    <div>
+                      <p className="mb-2 text-xs font-mono font-bold uppercase tracking-[0.18em] text-accent">
+                        {remainingCount} more
+                      </p>
+                      <h3 className="font-display text-3xl font-bold leading-tight text-text-primary">
+                        Check out more work
+                      </h3>
+                      <p className="mt-3 max-w-xs text-sm leading-relaxed text-text-secondary">
+                        Browse every case study, PRD, teardown, and project in the archive.
+                      </p>
+                      <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent">
+                        Explore the archive
+                        <ArrowUpRight size={15} />
+                      </span>
+                    </div>
+                  </Link>
+                </motion.article>
+              )}
             </AnimatePresence>
           </motion.div>
         )}

@@ -2,6 +2,8 @@ import Hero from "@/components/hero/Hero";
 import ProjectsGrid from "@/components/work/ProjectsGrid";
 import AboutWindow from "@/components/about/AboutWindow";
 import FooterSection from "@/components/footer/FooterSection";
+import AchievementsSection from "@/components/AchievementsSection";
+import BlogShortcut from "@/components/BlogShortcut";
 import { getAllConfig, getAllContentItems, getAllProjects } from "@/lib/db";
 import { DEFAULT_SITE_CONFIG } from "@/lib/siteDefaults";
 import type { FolderData, FolderColor } from "@/components/hero/DesktopFolder";
@@ -13,6 +15,9 @@ export default async function HomePage() {
   try {
     const dbConfig = await getAllConfig();
     config = { ...DEFAULT_SITE_CONFIG, ...dbConfig };
+    if (config.hero_cta_url === "#projects") {
+      config.hero_cta_url = "/work";
+    }
   } catch (err) {
     console.warn("Could not query DB in HomePage, using defaults", err);
   }
@@ -88,12 +93,26 @@ export default async function HomePage() {
       <Hero config={config} folders={folders} />
 
       {/* ═══════════════════════════════════════════════════════
-          2. ALL WORK: Published documents and projects
+          2. EXPERIENCE: Career timeline and achievements
           ═══════════════════════════════════════════════════════ */}
-      <ProjectsGrid items={workItems} />
+      <AchievementsSection />
 
       {/* ═══════════════════════════════════════════════════════
-          3. ABOUT: "about-me.txt" Terminal / Notepad Window
+          3. JOURNAL: Short life-and-building update
+          ═══════════════════════════════════════════════════════ */}
+      <BlogShortcut />
+
+      {/* ═══════════════════════════════════════════════════════
+          4. ALL WORK: Published documents and projects
+          ═══════════════════════════════════════════════════════ */}
+      <ProjectsGrid
+        items={workItems}
+        featuredLimit={3}
+        archiveHref="/work"
+      />
+
+      {/* ═══════════════════════════════════════════════════════
+          4. ABOUT: "about-me.txt" Terminal / Notepad Window
           ═══════════════════════════════════════════════════════ */}
       <AboutWindow config={config} />
 

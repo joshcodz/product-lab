@@ -7,7 +7,8 @@ import { useTheme } from "./ThemeProvider";
 import ThemeSettingsPopover from "./ThemeSettingsPopover";
 
 const NAV_LINKS = [
-  { label: "Work", href: "#projects" },
+  { label: "Work", href: "/work" },
+  { label: "Blog", href: "/blog" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ];
@@ -17,6 +18,29 @@ export default function Navbar() {
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target;
+      const isEditing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+
+      if (
+        !isEditing &&
+        e.altKey &&
+        e.shiftKey &&
+        e.key.toLowerCase() === "a"
+      ) {
+        e.preventDefault();
+        window.location.assign("/admin");
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   // Show navbar after scrolling past the hero (100vh)
   useEffect(() => {
@@ -30,7 +54,9 @@ export default function Navbar() {
 
   // Scroll-spy: detect which section is currently visible
   useEffect(() => {
-    const sectionIds = NAV_LINKS.map((l) => l.href.replace("#", ""));
+    const sectionIds = NAV_LINKS
+      .map((l) => l.href.startsWith("#") ? l.href.slice(1) : "")
+      .filter(Boolean);
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -75,7 +101,9 @@ export default function Navbar() {
             <div className="max-w-content mx-auto px-6 h-14 flex items-center justify-between">
               {/* Logo */}
               <a
-                href="#"
+                href="/resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center justify-center w-9 h-9 rounded-full bg-accent text-text-inverted font-display font-bold text-sm hover:scale-105 transition-transform"
                 aria-label="Back to top"
               >
@@ -130,7 +158,9 @@ export default function Navbar() {
 
                 {/* Resume button (desktop) */}
                 <a
-                  href="#"
+                  href="/resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-accent text-text-inverted hover:bg-accent-hover transition-colors"
                   aria-label="View resume"
                 >

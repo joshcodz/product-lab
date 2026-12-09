@@ -6,6 +6,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Hide the browser scrollbar while preserving page scrolling. */
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
 /* ── Color Tokens ─────────────────────────────────────────────── */
 
 :root {

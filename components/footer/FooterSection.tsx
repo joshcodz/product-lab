@@ -1,16 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Mail,
   Calendar,
   FileText,
   Sparkles,
-  MessageCircle,
   ArrowUpRight,
-  Terminal,
-  X,
   StickyNote,
 } from "lucide-react";
 import { Linkedin, Github } from "@/components/icons/BrandIcons";
@@ -20,29 +15,11 @@ interface FooterSectionProps {
 }
 
 export default function FooterSection({ config = {} }: FooterSectionProps) {
-  const [easterEggOpen, setEasterEggOpen] = useState(false);
-
   const email = config.contact_email || "josh@example.com";
   const linkedin = config.linkedin_url || "https://linkedin.com/in/joshcodz";
   const github = config.github_url || "https://github.com/joshcodz";
   const footerText =
     config.footer_text || "© 2026 Josh's Product Lab. Built by me with Next.js & Framer Motion.";
-
-  // Easter egg: listen for keystroke "/admin"
-  useEffect(() => {
-    let buffer = "";
-    const handleKeyDown = (e: KeyboardEvent) => {
-      buffer += e.key;
-      if (buffer.length > 10) buffer = buffer.slice(-10);
-      if (buffer.endsWith("/admin")) {
-        setEasterEggOpen(true);
-        buffer = "";
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
 
   return (
     <footer id="contact" className="section-padding bg-bg relative overflow-hidden border-t border-border-glass">
@@ -108,7 +85,9 @@ export default function FooterSection({ config = {} }: FooterSectionProps) {
           </a>
 
           <a
-            href="#"
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl glass border border-border-glass text-xs font-medium text-text-secondary hover:text-accent transition-colors"
           >
             <FileText size={14} />
@@ -153,12 +132,12 @@ export default function FooterSection({ config = {} }: FooterSectionProps) {
             <span>GitHub</span>
             <ArrowUpRight size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </a>
-          <button
-            onClick={() => setEasterEggOpen(true)}
-            className="hover:text-accent transition-colors flex items-center gap-1 font-mono text-xs text-text-tertiary"
+          <span
+            className="font-mono text-xs text-text-tertiary"
+            title="Open the admin dashboard"
           >
-            <span>/admin</span>
-          </button>
+            Admin: Alt + Shift + A
+          </span>
         </div>
 
         {/* Bottom copyright */}
@@ -172,48 +151,6 @@ export default function FooterSection({ config = {} }: FooterSectionProps) {
         </div>
       </div>
 
-      {/* Easter Egg Modal when typing "/admin" */}
-      <AnimatePresence>
-        {easterEggOpen && (
-          <>
-            <motion.div
-              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setEasterEggOpen(false)}
-            />
-            <motion.div
-              className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 glass-heavy rounded-2xl p-6 border border-border-glass shadow-2xl"
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-            >
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2 text-accent font-mono text-xs font-bold uppercase tracking-wider">
-                  <Terminal size={14} />
-                  <span>Terminal Access Found</span>
-                </div>
-                <button
-                  onClick={() => setEasterEggOpen(false)}
-                  className="p-1 rounded-lg hover:bg-surface text-text-tertiary"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-              <p className="text-sm text-text-secondary leading-relaxed mb-4">
-                You discovered the secret entry point! You can access the live management console at:
-              </p>
-              <a
-                href="/admin"
-                className="block text-center w-full py-2.5 rounded-xl bg-accent text-text-inverted font-bold text-sm hover:bg-accent-hover transition-colors shadow-md"
-              >
-                Go to Admin Dashboard →
-              </a>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
     </footer>
   );
 }

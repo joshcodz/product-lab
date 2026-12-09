@@ -155,7 +155,7 @@ export default function ThemeSettingsPopover({
         <div
           className={`absolute ${
             align === "right" ? "right-0" : "left-0"
-          } top-full mt-2 w-72 sm:w-80 rounded-2xl glass-heavy p-4 shadow-xl border border-border z-50 animate-in fade-in zoom-in-95 duration-150`}
+          } top-full mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl glass-heavy bg-[var(--wp-base)] p-4 shadow-xl border border-border z-[60] max-h-[calc(100dvh-3rem)] overflow-y-auto animate-in fade-in zoom-in-95 duration-150`}
           role="dialog"
           aria-label="Appearance & Wallpaper Settings"
         >

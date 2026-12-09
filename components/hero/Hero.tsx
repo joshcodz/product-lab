@@ -172,7 +172,7 @@ export default function Hero({ config = {}, folders }: HeroProps) {
             duration: 8,
             ease: "easeInOut",
           }}
-          className="absolute top-12 left-36 2xl:left-48 z-20"
+          className="absolute top-12 left-36 2xl:left-48 z-[5]"
         >
           <PhotoWidget
             role={config.about_role}

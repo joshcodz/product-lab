@@ -32,7 +32,7 @@ export const DEFAULT_SITE_CONFIG: SiteDefaults = {
   hero_headline: "I'm Josh. I'm building toward product leadership at B2B SaaS & dev tools startups.",
   hero_subtext: "I turn messy user problems into shipped products — and I build the prototypes myself.",
   hero_cta_label: "See my work",
-  hero_cta_url: "#projects",
+  hero_cta_url: "/work",
   hero_secondary_label: "Book a chat",
   hero_secondary_url: "#contact",
 

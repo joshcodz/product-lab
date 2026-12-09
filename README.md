@@ -38,7 +38,23 @@ Edit `.env.local`:
 DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
 ADMIN_PASSWORD=your_secure_password
 COOKIE_SECRET=a_long_random_string_at_least_32_chars
+PANDAPROBE_API_KEY=your-pandaprobe-api-key
+PANDAPROBE_PROJECT_NAME=default
+PANDAPROBE_ENDPOINT=https://api.pandaprobe.com
+OPENAI_API_KEY=your-openai-api-key
 ```
+
+The PandaProbe TypeScript SDK is installed, but this project currently has no AI agent or model-provider calls, so it emits no traces yet. Keep PandaProbe credentials server-side in `.env.local` and deployment environment settings.
+
+### PandaProbe quickstart
+
+After adding real PandaProbe and OpenAI credentials to `.env.local`, run:
+
+```bash
+npx tsx quickstart.mts
+```
+
+The script loads `.env.local`, makes one `gpt-4o-mini` request, and flushes its trace. It will stop before making a request if any required credential is missing.
 
 ### 4. Run the development server
 

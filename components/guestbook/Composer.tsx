@@ -52,13 +52,10 @@ const COLORS: Array<{
   },
 ];
 
-const EMOJI_OPTIONS = ["☕", "🚀", "✨", "💡", "🔥", "👏", "🎨", "💻", "❤️"];
-
 export default function Composer({ onSuccess, onCancel }: ComposerProps) {
   const [message, setMessage] = useState("");
   const [name, setName] = useState("");
   const [color, setColor] = useState<"yellow" | "pink" | "mint" | "sky" | "lavender">("yellow");
-  const [emoji, setEmoji] = useState<string | null>(null);
   const [website, setWebsite] = useState(""); // Honeypot
   const [formLoadedAt, setFormLoadedAt] = useState<number>(Date.now());
   const [submitting, setSubmitting] = useState(false);
@@ -103,7 +100,6 @@ export default function Composer({ onSuccess, onCancel }: ComposerProps) {
           message: trimmedMsg,
           name: trimmedName,
           color,
-          emoji,
           website, // honeypot
           _formLoadedAt: formLoadedAt,
         }),
@@ -151,38 +147,8 @@ export default function Composer({ onSuccess, onCancel }: ComposerProps) {
           {/* Pushpin at top */}
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-rose-500 shadow-md border border-white/60 pointer-events-none" />
 
-          {/* Emoji row & color selector */}
+          {/* Color selector */}
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2 pt-1 border-b border-black/10 pb-2">
-            {/* Quick emoji badges */}
-            <div className="flex items-center gap-1 overflow-x-auto py-0.5">
-              <button
-                type="button"
-                onClick={() => setEmoji(null)}
-                className={`text-[11px] px-1.5 py-0.5 rounded font-sans transition-colors ${
-                  emoji === null
-                    ? "bg-black/15 font-bold text-stone-900"
-                    : "text-stone-500 hover:text-stone-900"
-                }`}
-                title="No emoji"
-              >
-                none
-              </button>
-              {EMOJI_OPTIONS.map((e) => (
-                <button
-                  key={e}
-                  type="button"
-                  onClick={() => setEmoji(emoji === e ? null : e)}
-                  className={`text-sm px-1 py-0.5 rounded transition-transform ${
-                    emoji === e
-                      ? "scale-125 bg-black/10 ring-1 ring-black/20"
-                      : "hover:scale-110 opacity-70 hover:opacity-100"
-                  }`}
-                >
-                  {e}
-                </button>
-              ))}
-            </div>
-
             {/* Pastel color picker */}
             <div className="flex items-center gap-1.5">
               {COLORS.map((c) => (
@@ -283,7 +249,7 @@ export default function Composer({ onSuccess, onCancel }: ComposerProps) {
                   <span>Pinning…</span>
                 </>
               ) : (
-                <span>Pin note 📌</span>
+                <span>Pin note</span>
               )}
             </button>
           </div>
