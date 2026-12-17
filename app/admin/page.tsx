@@ -17,8 +17,15 @@ interface Project {
   external_link: string | null;
   is_featured: boolean;
   sort_order: number;
+  cover_mime: string | null;
+  cover_version: string | null;
   created_at: string;
 }
+
+type ProjectFormData = Omit<
+  Project,
+  "id" | "created_at" | "cover_mime"
+> & { id?: number };
 
 interface SocialLink {
   id: number;
@@ -31,7 +38,7 @@ interface SiteConfig {
   [key: string]: string;
 }
 
-type Tab = "hero" | "projects" | "library" | "about" | "currently" | "social" | "site";
+type Tab = "hero" | "projects" | "library" | "resume" | "about" | "currently" | "social" | "site";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -44,7 +51,7 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-const EMPTY_PROJECT: Omit<Project, "id" | "created_at"> = {
+const EMPTY_PROJECT: Omit<Project, "id" | "created_at" | "cover_mime"> = {
   title: "",
   label: "",
   headline: "",
@@ -53,6 +60,7 @@ const EMPTY_PROJECT: Omit<Project, "id" | "created_at"> = {
   external_link: "",
   is_featured: false,
   sort_order: 0,
+  cover_version: null,
 };
 
 // ─── Field with Current Live Value Badge ─────────────────────────────────────
@@ -230,7 +238,7 @@ export default function AdminPage() {
   // ── Projects state ──
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectsLoading, setProjectsLoading] = useState(false);
-  const [editingProject, setEditingProject] = useState<Omit<Project, "id" | "created_at"> & { id?: number } | null>(null);
+  const [editingProject, setEditingProject] = useState<ProjectFormData | null>(null);
   const [showProjectForm, setShowProjectForm] = useState(false);
 
   // ── PDF content library ──
@@ -435,6 +443,7 @@ export default function AdminPage() {
         external_link: p.external_link || "",
         is_featured: p.is_featured,
         sort_order: p.sort_order,
+        cover_version: p.cover_version,
       });
       setShowProjectForm(true);
     }
@@ -454,15 +463,24 @@ export default function AdminPage() {
       return (
         <ProjectForm
           initial={editingProject}
-          onSave={async (data) => {
+          onSave={async (data, cover) => {
             setProjectsLoading(true);
             const isEdit = !!data.id;
             const url = isEdit ? `/api/projects/${data.id}` : "/api/projects";
             const method = isEdit ? "PUT" : "POST";
+            const formData = new FormData();
+            formData.set("title", data.title);
+            formData.set("label", data.label);
+            formData.set("headline", data.headline);
+            formData.set("description", data.description);
+            formData.set("slug", data.slug);
+            formData.set("external_link", data.external_link || "");
+            formData.set("is_featured", String(data.is_featured));
+            formData.set("sort_order", String(data.sort_order));
+            if (cover) formData.set("cover", cover);
             const res = await fetch(url, {
               method,
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(data),
+              body: formData,
             });
             setProjectsLoading(false);
             if (res.ok) {
@@ -471,7 +489,8 @@ export default function AdminPage() {
               setEditingProject(null);
               showToast(isEdit ? "Project updated" : "Project created");
             } else {
-              showToast("Failed to save project", "error");
+              const result = await res.json().catch(() => null);
+              showToast(result?.error || "Failed to save project", "error");
             }
           }}
           onCancel={() => {
@@ -943,12 +962,33 @@ export default function AdminPage() {
     onCancel,
     loading,
   }: {
-    initial: Omit<Project, "id" | "created_at"> & { id?: number };
-    onSave: (data: typeof initial) => void;
+    initial: ProjectFormData;
+    onSave: (data: typeof initial, cover: File | null) => void;
     onCancel: () => void;
     loading: boolean;
   }) {
     const [form, setForm] = useState(initial);
+    const [coverFile, setCoverFile] = useState<File | null>(null);
+    const [coverPreview, setCoverPreview] = useState<string | null>(
+      initial.id && initial.cover_version
+        ? `/api/projects/${initial.id}/cover?v=${initial.cover_version}`
+        : null
+    );
+
+    useEffect(() => {
+      if (!coverFile) {
+        setCoverPreview(
+          initial.id && initial.cover_version
+            ? `/api/projects/${initial.id}/cover?v=${initial.cover_version}`
+            : null
+        );
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(coverFile);
+      setCoverPreview(objectUrl);
+      return () => URL.revokeObjectURL(objectUrl);
+    }, [coverFile, initial.id, initial.cover_version]);
 
     function set<K extends keyof typeof form>(key: K, value: typeof form[K]) {
       setForm((prev) => ({ ...prev, [key]: value }));
@@ -975,7 +1015,7 @@ export default function AdminPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            onSave(form);
+            onSave(form, coverFile);
           }}
           className="flex flex-col gap-4"
         >
@@ -1030,6 +1070,26 @@ export default function AdminPage() {
               placeholder="my-project"
               className="border border-[#E5E5E5] rounded-md px-3 py-2 text-sm text-[#111111] focus:ring-2 focus:ring-[#111111]"
             />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label className="text-xs font-semibold text-[#666666] uppercase tracking-wide">
+              Cover photo
+            </label>
+            {coverPreview && (
+              <img
+                src={coverPreview}
+                alt="Project cover preview"
+                className="h-40 w-full rounded-md border border-[#E5E5E5] object-cover"
+              />
+            )}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(event) => setCoverFile(event.target.files?.[0] || null)}
+              className="rounded-md border border-[#E5E5E5] px-3 py-2 text-sm text-[#111111]"
+            />
+            <p className="text-xs text-[#777777]">Optional · JPEG, PNG, or WebP · up to 1 MB</p>
           </div>
 
           <div className="flex flex-col gap-1">
@@ -1322,11 +1382,109 @@ export default function AdminPage() {
     );
   }
 
+  function ResumeTabContent() {
+    const [resumeFile, setResumeFile] = useState<File | null>(null);
+    const [resumeFilename, setResumeFilename] = useState<string | null>(null);
+    const [resumeUploaded, setResumeUploaded] = useState(false);
+    const [resumeLoading, setResumeLoading] = useState(false);
+
+    useEffect(() => {
+      fetch("/api/resume?metadata=1")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data) return;
+          setResumeFilename(data.filename);
+          setResumeUploaded(Boolean(data.uploaded));
+        })
+        .catch(() => {});
+    }, []);
+
+    async function handleResumeUpload(e: FormEvent) {
+      e.preventDefault();
+      if (!resumeFile) {
+        showToast("Choose a resume PDF first", "error");
+        return;
+      }
+
+      setResumeLoading(true);
+      try {
+        const formData = new FormData();
+        formData.set("resume", resumeFile);
+        const res = await fetch("/api/resume", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || "Failed to update resume", "error");
+          return;
+        }
+        setResumeFilename(data.filename);
+        setResumeUploaded(true);
+        setResumeFile(null);
+        showToast("Resume updated across the website");
+      } catch {
+        showToast("Could not reach the server", "error");
+      } finally {
+        setResumeLoading(false);
+      }
+    }
+
+    return (
+      <form onSubmit={handleResumeUpload} className="flex flex-col gap-5 max-w-xl">
+        <div>
+          <h2 className="text-base font-bold text-[#111111]">Resume</h2>
+          <p className="text-xs text-[#666666]">
+            Add or replace the PDF shown by every Resume link on the website.
+          </p>
+        </div>
+
+        <div className="p-4 rounded-xl border border-[#EBEBEB] bg-[#FAFAFA]/50">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#555555] mb-2">
+            Current resume
+          </p>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-sm text-[#333333] truncate">
+              {resumeUploaded ? resumeFilename : "Default public/resume.pdf"}
+            </span>
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-medium px-3 py-1.5 rounded-md border border-[#DCDCDC] bg-white hover:bg-[#F4F4F4]"
+            >
+              Preview ↗
+            </a>
+          </div>
+        </div>
+
+        <label className="flex flex-col gap-2 p-4 rounded-xl border border-dashed border-[#CCCCCC] bg-[#FAFAFA] cursor-pointer hover:border-[#999999]">
+          <span className="text-sm font-medium text-[#333333]">
+            {resumeFile ? resumeFile.name : resumeUploaded ? "Choose a PDF to replace the current resume" : "Choose a PDF to add your resume"}
+          </span>
+          <span className="text-xs text-[#777777]">PDF only · up to 5 MB</span>
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            className="text-xs text-[#666666]"
+            onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
+          />
+        </label>
+
+        <button
+          type="submit"
+          disabled={resumeLoading || !resumeFile}
+          className="bg-[#111111] text-white text-sm font-medium px-6 py-2.5 rounded-lg hover:bg-[#333333] transition-all disabled:opacity-50 self-start shadow-sm"
+        >
+          {resumeLoading ? "Uploading…" : resumeUploaded ? "Replace Resume" : "Add Resume"}
+        </button>
+      </form>
+    );
+  }
+
   // ── Tabs List ──
   const tabs: { id: Tab; label: string }[] = [
     { id: "hero", label: "Hero & Menu" },
     { id: "projects", label: "Projects" },
     { id: "library", label: "PDF Library" },
+    { id: "resume", label: "Resume" },
     { id: "about", label: "About Me" },
     { id: "currently", label: "Currently" },
     { id: "social", label: "Social & Contact" },
@@ -1385,6 +1543,7 @@ export default function AdminPage() {
           {activeTab === "hero" && <HeroTabContent />}
           {activeTab === "projects" && <ProjectsTabContent />}
           {activeTab === "library" && <ContentLibraryTab />}
+          {activeTab === "resume" && <ResumeTabContent />}
           {activeTab === "about" && <AboutTabContent />}
           {activeTab === "currently" && <CurrentlyTabContent />}
           {activeTab === "social" && <SocialTabContent />}

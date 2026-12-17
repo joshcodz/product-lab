@@ -36,6 +36,11 @@ export default async function WorkArchivePage() {
         description: project.headline || project.description,
         kind: "Project",
         href: `/work/${project.slug}`,
+        ...(project.cover_version
+          ? {
+              coverUrl: `/api/projects/${project.id}/cover?v=${project.cover_version}`,
+            }
+          : {}),
       });
     }
   } else {

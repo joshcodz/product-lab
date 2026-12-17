@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { updateProject, deleteProject } from "@/lib/db";
 import { isAuthenticated } from "@/lib/auth";
+import { validateProjectCover } from "@/lib/projectCover";
 
 // PUT /api/projects/[id] — update a project
 export async function PUT(
@@ -11,22 +12,35 @@ export async function PUT(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const id = parseInt(params.id, 10);
-  if (isNaN(id)) {
+  const id = Number.parseInt(params.id, 10);
+  if (!/^\d+$/.test(params.id) || !Number.isInteger(id) || id < 1) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });
   }
 
   try {
-    const body = await req.json();
+    const formData = req.headers.get("content-type")?.includes("multipart/form-data")
+      ? await req.formData()
+      : null;
+    const body = formData ? null : await req.json();
+    const { cover, error } = formData
+      ? await validateProjectCover(formData.get("cover"))
+      : { cover: null, error: undefined };
+    if (error) {
+      return NextResponse.json({ error }, { status: 400 });
+    }
+
     const project = await updateProject(id, {
-      title: body.title,
-      label: body.label,
-      headline: body.headline,
-      description: body.description,
-      slug: body.slug,
-      external_link: body.external_link ?? null,
-      is_featured: body.is_featured,
-      sort_order: body.sort_order,
+      title: formData ? String(formData.get("title") ?? "") : body.title,
+      label: formData ? String(formData.get("label") ?? "") : body.label,
+      headline: formData ? String(formData.get("headline") ?? "") : body.headline,
+      description: formData ? String(formData.get("description") ?? "") : body.description,
+      slug: formData ? String(formData.get("slug") ?? "") : body.slug,
+      external_link: formData
+        ? String(formData.get("external_link") ?? "") || null
+        : body.external_link ?? null,
+      is_featured: formData ? formData.get("is_featured") === "true" : body.is_featured,
+      sort_order: formData ? Number(formData.get("sort_order") ?? 0) : body.sort_order,
+      ...(cover ?? {}),
     });
     return NextResponse.json(project);
   } catch (err) {

@@ -132,12 +132,6 @@ export default function FooterSection({ config = {} }: FooterSectionProps) {
             <span>GitHub</span>
             <ArrowUpRight size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </a>
-          <span
-            className="font-mono text-xs text-text-tertiary"
-            title="Open the admin dashboard"
-          >
-            Admin: Alt + Shift + A
-          </span>
         </div>
 
         {/* Bottom copyright */}

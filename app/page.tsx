@@ -68,6 +68,11 @@ export default async function HomePage() {
       color: colors[(contentItems.length + index) % colors.length] || "teal",
       outcome: project.headline || project.description,
       metric: project.label || "Project",
+      ...(project.cover_version
+        ? {
+            coverUrl: `/api/projects/${project.id}/cover?v=${project.cover_version}`,
+          }
+        : {}),
     })),
   ];
   workItems = folders.map((folder) => ({
@@ -76,6 +81,14 @@ export default async function HomePage() {
     description: folder.outcome,
     kind: folder.kind,
     href: `/work/${folder.slug}`,
+    ...(folder.coverUrl
+      ? { coverUrl: folder.coverUrl }
+      : folder.slug === "founders-club"
+      ? {
+          coverUrl:
+            "/images/projects/founders-club/IMG_20260804_140658606_HDR (1).jpg",
+        }
+      : {}),
     ...(folder.id.startsWith("content-")
       ? {
           coverUrl: `/api/content/${folder.slug}/cover?v=${

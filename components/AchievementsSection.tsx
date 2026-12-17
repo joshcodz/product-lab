@@ -96,7 +96,14 @@ const TIMELINE_ITEMS: TimelineItem[] = [
       "Managed the day-to-day workflow between departments",
     ],
     type: "experience",
-    gallery: [],
+    gallery: [
+      { src: "/images/timeline/lifeline-pr/1.jpg", alt: "Lifeline PR community service photo 1", kind: "photo" },
+      { src: "/images/timeline/lifeline-pr/2.jpg", alt: "Lifeline PR community service photo 2", kind: "photo" },
+      { src: "/images/timeline/lifeline-pr/3.jpg", alt: "Lifeline PR community service photo 3", kind: "photo" },
+      { src: "/images/timeline/lifeline-pr/4.jpg", alt: "Lifeline PR community service photo 4", kind: "photo" },
+      { src: "/images/timeline/lifeline-pr/5.jpg", alt: "Lifeline PR community service photo 5", kind: "photo" },
+      { src: "/images/timeline/lifeline-pr/6.jpg", alt: "Lifeline PR community service photo 6", kind: "photo" },
+    ],
     // TODO: confirm date
   },
   {

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import WorkItemView from "@/components/work/WorkItemView";
+import FoundersClubCaseStudy from "@/components/work/FoundersClubCaseStudy";
 import { getContentItemBySlug, getProjectBySlug } from "@/lib/db";
 
 export const revalidate = 0;
@@ -11,6 +12,13 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
+    if (params.slug === "founders-club") {
+      return {
+        title: "Founders Club SRMIST: Operations & Quality Control | Josh's Product Lab",
+        description: "How I helped turn a fast-moving student event machine into a repeatable, quality-checked operation.",
+      };
+    }
+
     const item = await getContentItemBySlug(params.slug);
     if (item) {
       return {
@@ -35,6 +43,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function WorkPage({ params }: Props) {
   try {
+    if (params.slug === "founders-club") {
+      return <FoundersClubCaseStudy />;
+    }
+
     const item = await getContentItemBySlug(params.slug);
     if (item) {
       return (
@@ -61,6 +73,9 @@ export default async function WorkPage({ params }: Props) {
             description: project.headline
               ? `${project.headline}\n\n${project.description}`
               : project.description,
+            coverUrl: project.cover_version
+              ? `/api/projects/${project.id}/cover?v=${project.cover_version}`
+              : undefined,
             externalUrl: project.external_link,
           }}
         />

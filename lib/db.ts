@@ -24,8 +24,24 @@ export interface Project {
   external_link: string | null;
   is_featured: boolean;
   sort_order: number;
+  cover_mime: string | null;
+  cover_version: string | null;
   created_at: string;
 }
+
+export interface ProjectCover {
+  cover_mime: string;
+  cover_data: string;
+}
+
+export type NewProject = Omit<
+  Project,
+  "id" | "created_at" | "cover_version"
+> & { cover_data?: string | null };
+
+export type UpdatedProject = Partial<
+  Omit<Project, "id" | "created_at" | "cover_version">
+> & { cover_data?: string | null };
 
 export interface SocialLink {
   id: number;
@@ -150,26 +166,46 @@ export async function upsertConfig(key: string, value: string): Promise<void> {
 
 export async function getAllProjects(): Promise<Project[]> {
   return (await sql`
-    SELECT * FROM projects ORDER BY sort_order ASC, created_at DESC
+    SELECT id, title, label, headline, description, slug, external_link,
+           is_featured, sort_order, cover_mime, md5(cover_data) AS cover_version,
+           created_at
+    FROM projects ORDER BY sort_order ASC, created_at DESC
   `) as Project[];
 }
 
 export async function getFeaturedProjects(): Promise<Project[]> {
   return (await sql`
-    SELECT * FROM projects WHERE is_featured = true ORDER BY sort_order ASC
+    SELECT id, title, label, headline, description, slug, external_link,
+           is_featured, sort_order, cover_mime, md5(cover_data) AS cover_version,
+           created_at
+    FROM projects WHERE is_featured = true ORDER BY sort_order ASC
   `) as Project[];
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  const rows = await sql`SELECT * FROM projects WHERE slug = ${slug}`;
+  const rows = await sql`
+    SELECT id, title, label, headline, description, slug, external_link,
+           is_featured, sort_order, cover_mime, md5(cover_data) AS cover_version,
+           created_at
+    FROM projects WHERE slug = ${slug}
+  `;
   return (rows[0] as Project) ?? null;
 }
 
+export async function getProjectCover(id: number): Promise<ProjectCover | null> {
+  const rows = await sql`
+    SELECT cover_mime, cover_data FROM projects
+    WHERE id = ${id} AND cover_data IS NOT NULL
+  `;
+  return (rows[0] as ProjectCover) ?? null;
+}
+
 export async function createProject(
-  data: Omit<Project, "id" | "created_at">
+  data: NewProject
 ): Promise<Project> {
   const rows = await sql`
-    INSERT INTO projects (title, label, headline, description, slug, external_link, is_featured, sort_order)
+    INSERT INTO projects
+      (title, label, headline, description, slug, external_link, is_featured, sort_order, cover_mime, cover_data)
     VALUES (
       ${data.title},
       ${data.label},
@@ -178,16 +214,20 @@ export async function createProject(
       ${data.slug},
       ${data.external_link},
       ${data.is_featured},
-      ${data.sort_order}
+      ${data.sort_order},
+      ${data.cover_mime},
+      ${data.cover_data ?? null}
     )
-    RETURNING *
+    RETURNING id, title, label, headline, description, slug, external_link,
+              is_featured, sort_order, cover_mime, md5(cover_data) AS cover_version,
+              created_at
   `;
   return rows[0] as Project;
 }
 
 export async function updateProject(
   id: number,
-  data: Partial<Omit<Project, "id" | "created_at">>
+  data: UpdatedProject
 ): Promise<Project> {
   const rows = await sql`
     UPDATE projects SET
@@ -198,9 +238,13 @@ export async function updateProject(
       slug         = COALESCE(${data.slug ?? null}, slug),
       external_link = ${data.external_link !== undefined ? data.external_link : null},
       is_featured  = COALESCE(${data.is_featured ?? null}, is_featured),
-      sort_order   = COALESCE(${data.sort_order ?? null}, sort_order)
+      sort_order   = COALESCE(${data.sort_order ?? null}, sort_order),
+      cover_mime   = COALESCE(${data.cover_mime ?? null}, cover_mime),
+      cover_data   = COALESCE(${data.cover_data ?? null}, cover_data)
     WHERE id = ${id}
-    RETURNING *
+    RETURNING id, title, label, headline, description, slug, external_link,
+              is_featured, sort_order, cover_mime, md5(cover_data) AS cover_version,
+              created_at
   `;
   return rows[0] as Project;
 }

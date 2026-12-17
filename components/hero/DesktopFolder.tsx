@@ -25,6 +25,7 @@ export interface FolderData {
   author: string;
   iconName: "BarChart3" | "Zap" | "Bot" | "Building2" | "Rocket" | "Search";
   customIconUrl?: string;
+  coverUrl?: string;
   color: FolderColor;
   outcome: string;
   metric: string;

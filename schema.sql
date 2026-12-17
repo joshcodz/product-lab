@@ -35,8 +35,13 @@ CREATE TABLE IF NOT EXISTS projects (
   external_link TEXT,
   is_featured   BOOLEAN NOT NULL DEFAULT false,
   sort_order    INTEGER NOT NULL DEFAULT 0,
+  cover_mime    TEXT,
+  cover_data    TEXT,
   created_at    TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS cover_mime TEXT;
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS cover_data TEXT;
 
 -- 3. content_items
 --    PDF-backed case studies, PRDs, and teardowns uploaded through the admin
