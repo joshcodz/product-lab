@@ -416,7 +416,7 @@ export default function AdminPage() {
             currentValue={config.hero_cta_url || DEFAULT_SITE_CONFIG.hero_cta_url}
             onChange={setCtaUrl}
             onReset={() => setCtaUrl(config.hero_cta_url || DEFAULT_SITE_CONFIG.hero_cta_url)}
-            placeholder="#projects"
+            placeholder="/work"
           />
         </div>
 

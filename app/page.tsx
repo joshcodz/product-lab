@@ -15,7 +15,7 @@ export default async function HomePage() {
   try {
     const dbConfig = await getAllConfig();
     config = { ...DEFAULT_SITE_CONFIG, ...dbConfig };
-    if (config.hero_cta_url === "#projects") {
+    if (config.hero_cta_url === "#projects" || config.hero_cta_url === "#work") {
       config.hero_cta_url = "/work";
     }
   } catch (err) {
