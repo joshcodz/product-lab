@@ -120,7 +120,7 @@ export default async function HomePage() {
           ═══════════════════════════════════════════════════════ */}
       <ProjectsGrid
         items={workItems}
-        featuredLimit={3}
+        featuredLimit={6}
         archiveHref="/work"
       />
 

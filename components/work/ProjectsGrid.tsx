@@ -42,9 +42,8 @@ export default function ProjectsGrid({
   const showArchiveCard =
     featuredLimit !== undefined &&
     featuredLimit > 0 &&
-    Boolean(archiveHref) &&
-    filteredItems.length > featuredLimit;
-  const remainingCount = filteredItems.length - (featuredLimit ?? 0);
+    Boolean(archiveHref);
+  const remainingCount = Math.max(filteredItems.length - (featuredLimit ?? 0), 0);
 
   return (
     <section id="projects" className="section-padding bg-bg">
@@ -136,43 +135,46 @@ export default function ProjectsGrid({
                   </Link>
                 </motion.article>
               ))}
-              {showArchiveCard && (
-                <motion.article
-                  key="more-work"
-                  layout
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.25 }}
-                  className="group min-h-[22rem] rounded-2xl border border-accent/25 bg-accent-muted/30 overflow-hidden shadow-xs transition-all hover-lift hover:border-accent/50"
-                >
-                  <Link
-                    href={archiveHref!}
-                    className="flex h-full flex-col items-start justify-between p-6 sm:p-8"
-                  >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-accent">
-                      <ArrowRight size={22} />
-                    </div>
-                    <div>
-                      <p className="mb-2 text-xs font-mono font-bold uppercase tracking-[0.18em] text-accent">
-                        {remainingCount} more
-                      </p>
-                      <h3 className="font-display text-3xl font-bold leading-tight text-text-primary">
-                        Check out more work
-                      </h3>
-                      <p className="mt-3 max-w-xs text-sm leading-relaxed text-text-secondary">
-                        Browse every case study, PRD, teardown, and project in the archive.
-                      </p>
-                      <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent">
-                        Explore the archive
-                        <ArrowUpRight size={15} />
-                      </span>
-                    </div>
-                  </Link>
-                </motion.article>
-              )}
             </AnimatePresence>
           </motion.div>
+        )}
+
+        {showArchiveCard && (
+          <div className="mt-8 flex justify-center">
+            <motion.article
+              layout
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.25 }}
+              className="group min-h-[22rem] w-full max-w-[460px] rounded-2xl border border-accent/25 bg-accent-muted/30 overflow-hidden shadow-xs transition-all hover-lift hover:border-accent/50"
+            >
+              <Link
+                href={archiveHref!}
+                className="flex h-full flex-col items-start justify-between p-6 sm:p-8"
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-accent">
+                  <ArrowRight size={22} />
+                </div>
+                <div>
+                  {remainingCount > 0 && (
+                    <p className="mb-2 text-xs font-mono font-bold uppercase tracking-[0.18em] text-accent">
+                      {remainingCount} more
+                    </p>
+                  )}
+                  <h3 className="font-display text-3xl font-bold leading-tight text-text-primary">
+                    Check out more work
+                  </h3>
+                  <p className="mt-3 max-w-xs text-sm leading-relaxed text-text-secondary">
+                    Browse every case study, PRD, teardown, and project in the archive.
+                  </p>
+                  <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent">
+                    Explore the archive
+                    <ArrowUpRight size={15} />
+                  </span>
+                </div>
+              </Link>
+            </motion.article>
+          </div>
         )}
       </div>
     </section>
