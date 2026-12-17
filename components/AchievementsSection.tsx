@@ -470,7 +470,7 @@ export default function AchievementsSection() {
           </div>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-[21px] top-6 z-20 h-3 w-3 -translate-y-1/2 md:left-1/2"
+            className="pointer-events-none absolute left-[21px] top-6 z-20 h-3 w-3 -translate-x-1/2 -translate-y-1/2 md:left-1/2"
           >
             <div
               ref={dotRef}
