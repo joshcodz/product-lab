@@ -106,7 +106,7 @@ Key-value store for all site settings (hero text, about text, footer, etc.)
 All projects with title, label, headline, description, slug, external link, featured flag, sort order
 
 ### `content_items`
-Published PDFs and their cover images, stored in Neon. Public work pages embed the original PDF so its pages, text, and charts remain available to read and open. Uploads are limited to 3 MB per PDF and 1 MB per cover image.
+Published PDFs and their cover images, stored in Neon. Public work pages embed the original PDF so its pages, text, and charts remain available to read and open. Uploads are limited to 3 MB per PDF and 3 MB per cover image.
 
 ### `social_links`
 Social media links with platform, URL, and sort order

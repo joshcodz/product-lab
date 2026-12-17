@@ -1,4 +1,4 @@
-const MAX_PROJECT_COVER_SIZE = 1024 * 1024;
+const MAX_PROJECT_COVER_SIZE = 3 * 1024 * 1024;
 const PROJECT_COVER_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export interface ProjectCoverUpload {
@@ -11,7 +11,7 @@ export async function validateProjectCover(
 ): Promise<{ cover: ProjectCoverUpload | null; error?: string }> {
   if (value === null) return { cover: null };
   if (typeof value === "string" || value.size === 0 || value.size > MAX_PROJECT_COVER_SIZE) {
-    return { cover: null, error: "Choose a cover image up to 1 MB." };
+    return { cover: null, error: "Choose a cover image up to 3 MB." };
   }
   if (!PROJECT_COVER_TYPES.includes(value.type)) {
     return { cover: null, error: "Cover image must be a JPEG, PNG, or WebP." };

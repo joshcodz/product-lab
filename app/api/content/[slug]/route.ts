@@ -11,7 +11,7 @@ import {
 export const runtime = "nodejs";
 export const revalidate = 0;
 const MAX_PDF_SIZE = 3 * 1024 * 1024;
-const MAX_COVER_SIZE = 1024 * 1024;
+const MAX_COVER_SIZE = 3 * 1024 * 1024;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 function slugify(value: string): string {
@@ -121,7 +121,7 @@ export async function PUT(
       return NextResponse.json({ error: "Choose a PDF up to 3 MB." }, { status: 400 });
     }
     if (cover !== null && (!coverFile || coverFile.size === 0 || coverFile.size > MAX_COVER_SIZE)) {
-      return NextResponse.json({ error: "Choose a cover image up to 1 MB." }, { status: 400 });
+      return NextResponse.json({ error: "Choose a cover image up to 3 MB." }, { status: 400 });
     }
     if (coverFile && !IMAGE_TYPES.includes(coverFile.type)) {
       return NextResponse.json(

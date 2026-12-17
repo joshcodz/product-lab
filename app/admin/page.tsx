@@ -770,7 +770,7 @@ export default function AdminPage() {
                 className="rounded-md border border-[#DCDCDC] bg-white px-3 py-2 text-sm text-[#111111]"
               />
               <span className="font-normal text-[#777777]">
-                {cover ? cover.name : "JPEG, PNG, or WebP · up to 1 MB"}
+                {cover ? cover.name : "JPEG, PNG, or WebP · up to 3 MB"}
               </span>
             </label>
           </div>
@@ -873,8 +873,8 @@ export default function AdminPage() {
                             accept="image/jpeg,image/png,image/webp"
                             onChange={(event) => {
                               const file = event.target.files?.[0] || null;
-                              if (file && file.size > 1024 * 1024) {
-                                setEditError("Choose a cover image up to 1 MB.");
+                              if (file && file.size > 3 * 1024 * 1024) {
+                                setEditError("Choose a cover image up to 3 MB.");
                                 setReplacementCover(null);
                                 return;
                               }
@@ -884,7 +884,7 @@ export default function AdminPage() {
                             className="rounded-md border border-[#DCDCDC] bg-white px-3 py-2 text-sm text-[#111111]"
                           />
                           <span className="font-normal text-[#777777]">
-                            {replacementCover ? replacementCover.name : "JPEG, PNG, or WebP · up to 1 MB · leave empty to keep"}
+                            {replacementCover ? replacementCover.name : "JPEG, PNG, or WebP · up to 3 MB · leave empty to keep"}
                           </span>
                         </label>
                       </div>
@@ -1089,7 +1089,7 @@ export default function AdminPage() {
               onChange={(event) => setCoverFile(event.target.files?.[0] || null)}
               className="rounded-md border border-[#E5E5E5] px-3 py-2 text-sm text-[#111111]"
             />
-            <p className="text-xs text-[#777777]">Optional · JPEG, PNG, or WebP · up to 1 MB</p>
+            <p className="text-xs text-[#777777]">Optional · JPEG, PNG, or WebP · up to 3 MB</p>
           </div>
 
           <div className="flex flex-col gap-1">
