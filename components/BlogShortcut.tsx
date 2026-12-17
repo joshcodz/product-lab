@@ -15,18 +15,18 @@ export default function BlogShortcut() {
             </div>
             <div>
               <p className="mb-1 text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-accent">
-                Journal update
+                Journal
               </p>
               <h2 className="font-display text-xl font-bold sm:text-2xl">
-                What I&apos;m learning, building, and noticing lately
+                Notes from what I&apos;m working on
               </h2>
               <p className="mt-2 text-sm text-text-secondary">
-                December 2026 — building in public, sharpening my product craft, and sharing the journey.
+                No journal posts published yet.
               </p>
             </div>
           </div>
           <span className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-accent">
-            Read the journal
+            Visit the journal
             <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
           </span>
         </Link>

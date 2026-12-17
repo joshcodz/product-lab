@@ -14,19 +14,19 @@ type CaseImage = {
 };
 
 const FOUNDERS_IMAGES: CaseImage[] = [
-  { src: "/images/projects/founders-club/IMG_20260804_140658606_HDR (1).jpg", alt: "Founders Club wide event photo", caption: "Founders Club event", width: 4096, height: 2304 }, // TODO: edit caption
-  { src: "/images/projects/founders-club/IMG_20260309_115941487_HDR.jpg", alt: "Founders Club event photo", caption: "Founders Club event", width: 4096, height: 3072 }, // TODO: edit caption
-  { src: "/images/projects/founders-club/IMG_20260305_175935655_HDR.jpg", alt: "Founders Club event photo", caption: "Founders Club event", width: 4096, height: 3072 }, // TODO: edit caption
-  { src: "/images/projects/founders-club/IMG_20251007_175318746_HDR_AE.jpg", alt: "Founders Club operations photo", caption: "Operations at a Founders Club event", width: 4096, height: 3072 }, // TODO: edit caption
-  { src: "/images/projects/founders-club/IMG_20260123_185603251_HDR~2.jpg", alt: "Founders Club student event photo", caption: "Students at a Founders Club event", width: 3280, height: 2460 }, // TODO: edit caption
-  { src: "/images/projects/founders-club/IMG_20260123_185713699_HDR.jpg", alt: "Founders Club campus event photo", caption: "Founders Club campus event", width: 3280, height: 2460 }, // TODO: edit caption
-  { src: "/images/projects/founders-club/IMG_20260817_090438189_HDR_PCT.jpg", alt: "Founders Club event photo", caption: "Founders Club event", width: 4096, height: 2304 }, // TODO: edit caption
-  { src: "/images/projects/founders-club/IMG_20260831_172223187_HDR_PCT.jpg", alt: "Founders Club event photo", caption: "Founders Club event", width: 4096, height: 2304 }, // TODO: edit caption
-  { src: "/images/projects/founders-club/WhatsApp Image 2026-12-15 at 6.57.54 PM.jpeg", alt: "Founders Club WhatsApp event photo", caption: "Founders Club event", width: 1280, height: 963 }, // TODO: edit caption
-  { src: "/images/projects/founders-club/WhatsApp Image 2026-12-15 at 6.57.56 PM.jpeg", alt: "Founders Club WhatsApp event photo", caption: "Founders Club event", width: 1280, height: 960 }, // TODO: edit caption
-  { src: "/images/projects/founders-club/WhatsApp Image 2026-12-15 at 6.57.57 PM.jpeg", alt: "Founders Club WhatsApp event photo", caption: "Founders Club event", width: 1280, height: 963 }, // TODO: edit caption
-  { src: "/images/projects/founders-club/IMG-20260922-WA0052~2.jpg", alt: "Founders Club mobile event photo", caption: "Founders Club event", width: 623, height: 847 }, // TODO: edit caption
-  { src: "/images/projects/founders-club/vfd.jpeg", alt: "Founders Club event photo", caption: "Founders Club event", width: 1280, height: 963 }, // TODO: edit caption
+  { src: "/images/projects/founders-club/IMG_20260804_140658606_HDR (1).jpg", alt: "Founders Club wide event photo", caption: "Founders Club event", width: 4096, height: 2304 },
+  { src: "/images/projects/founders-club/IMG_20260309_115941487_HDR.jpg", alt: "Founders Club event photo", caption: "Founders Club event", width: 4096, height: 3072 },
+  { src: "/images/projects/founders-club/IMG_20260305_175935655_HDR.jpg", alt: "Founders Club event photo", caption: "Founders Club event", width: 4096, height: 3072 },
+  { src: "/images/projects/founders-club/IMG_20251007_175318746_HDR_AE.jpg", alt: "Founders Club operations photo", caption: "Operations at a Founders Club event", width: 4096, height: 3072 },
+  { src: "/images/projects/founders-club/IMG_20260123_185603251_HDR~2.jpg", alt: "Founders Club student event photo", caption: "Students at a Founders Club event", width: 3280, height: 2460 },
+  { src: "/images/projects/founders-club/IMG_20260123_185713699_HDR.jpg", alt: "Founders Club campus event photo", caption: "Founders Club campus event", width: 3280, height: 2460 },
+  { src: "/images/projects/founders-club/IMG_20260817_090438189_HDR_PCT.jpg", alt: "Founders Club event photo", caption: "Founders Club event", width: 4096, height: 2304 },
+  { src: "/images/projects/founders-club/IMG_20260831_172223187_HDR_PCT.jpg", alt: "Founders Club event photo", caption: "Founders Club event", width: 4096, height: 2304 },
+  { src: "/images/projects/founders-club/WhatsApp Image 2026-12-15 at 6.57.54 PM.jpeg", alt: "Founders Club WhatsApp event photo", caption: "Founders Club event", width: 1280, height: 963 },
+  { src: "/images/projects/founders-club/WhatsApp Image 2026-12-15 at 6.57.56 PM.jpeg", alt: "Founders Club WhatsApp event photo", caption: "Founders Club event", width: 1280, height: 960 },
+  { src: "/images/projects/founders-club/WhatsApp Image 2026-12-15 at 6.57.57 PM.jpeg", alt: "Founders Club WhatsApp event photo", caption: "Founders Club event", width: 1280, height: 963 },
+  { src: "/images/projects/founders-club/IMG-20260922-WA0052~2.jpg", alt: "Founders Club mobile event photo", caption: "Founders Club event", width: 623, height: 847 },
+  { src: "/images/projects/founders-club/vfd.jpeg", alt: "Founders Club event photo", caption: "Founders Club event", width: 1280, height: 963 },
 ];
 
 const TOC = [
@@ -39,7 +39,6 @@ const TOC = [
   ["events", "Flagship events"],
   ["results", "Results"],
   ["learned", "What I learned"],
-  ["next", "What I would do next"],
 ];
 
 function CaseImageTile({
@@ -211,7 +210,7 @@ export default function FoundersClubCaseStudy() {
         <header className="mx-auto max-w-[720px]">
           <span className="inline-flex rounded-full border border-accent/20 bg-accent-muted px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider text-accent">Operations &amp; Leadership</span>
           <h1 className="mt-5 font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">Founders Club SRMIST: Operations &amp; Quality Control</h1>
-          <p className="mt-5 text-lg leading-relaxed text-text-secondary sm:text-xl">How I helped turn a fast-moving student event machine into a repeatable, quality-checked operation.</p>
+          <p className="mt-5 text-lg leading-relaxed text-text-secondary sm:text-xl">How I helped improve event readiness, check-in, and volunteer coordination at Founders Club.</p>
         </header>
 
         <aside className="mx-auto mt-8 max-w-[720px] rounded-2xl border border-border-glass bg-surface p-5 sm:p-6" aria-label="At a glance">
@@ -237,31 +236,28 @@ export default function FoundersClubCaseStudy() {
           <div className="min-w-0 space-y-14">
             <section id="about" className="mx-auto max-w-[720px] scroll-mt-24">
               <h2 className="font-display text-3xl font-bold text-accent">1. About the club</h2>
-              <p className="mt-4 leading-7 text-text-secondary">Founders Club is SRMIST&apos;s student entrepreneurship community. It is made up of students from many degrees and majors, which gives it a wide mix of perspectives. The club runs multiple events every month: hackathons, workshops, bootcamps, tech talks and startup-focused sessions. It works closely with startups and partners with the Directorate of Entrepreneurship and Innovation (DEI) at SRM to give them a platform to grow. The goal is simple: give students a place to turn ideas into reality.</p>
+              <p className="mt-4 leading-7 text-text-secondary">Founders Club is SRMIST&apos;s student entrepreneurship community. It runs hackathons, workshops, bootcamps, tech talks, and startup events, often with support from the Directorate of Entrepreneurship and Innovation (DEI) at SRM.</p>
               <div className="mt-8"><ImageFull image={FOUNDERS_IMAGES[0]} index={0} onOpen={setLightboxIndex} /></div>
             </section>
 
             <section id="why" className="mx-auto max-w-[720px] scroll-mt-24">
               <h2 className="font-display text-3xl font-bold text-accent">2. Why I joined</h2>
-              <p className="mt-4 leading-7 text-text-secondary">I have always been curious about business and entrepreneurship, and I genuinely enjoy managing operations: the unglamorous work that decides whether an event feels smooth or chaotic. When I joined in August 2025, I went straight to operations and marketing, because that is where I could see how an event actually comes together.</p>
+              <p className="mt-4 leading-7 text-text-secondary">I have always been interested in business and entrepreneurship, and I enjoy organising events. I joined the operations and marketing team in August 2025 to learn how student events are planned and run.</p>
               <div className="mt-8"><ImagePair images={[FOUNDERS_IMAGES[1], FOUNDERS_IMAGES[2]]} indexes={[1, 2]} onOpen={setLightboxIndex} /></div>
             </section>
 
             <section id="growth" className="mx-auto max-w-[720px] scroll-mt-24">
               <h2 className="font-display text-3xl font-bold text-accent">3. How my role grew</h2>
               <ul className="mt-5 space-y-4 text-text-secondary">
-                <li><strong className="text-text-primary">Aug 2025:</strong> Operations &amp; Marketing Member. Owned registrations and participant check-in, and planned digital campaigns alongside mentors, external partners and cross-functional student teams.</li>
-                <li><strong className="text-text-primary">Then:</strong> Promoted to Associate Lead, Operations &amp; Quality Control, taking charge of execution quality for the club&apos;s technical events.</li>
-                <li><strong className="text-text-primary">Apr 2026 to present:</strong> Lead, Operations &amp; Quality (also HRM and Quality Control Head), owning both event execution quality and how our volunteer team is coordinated and learns.</li>
+                <li><strong className="text-text-primary">Aug 2025:</strong> Joined as an Operations &amp; Marketing Member. I handled registrations and participant check-in and helped plan digital campaigns with mentors and partners.</li>
+                <li><strong className="text-text-primary">Associate Lead:</strong> Took on execution quality for the club&apos;s technical events.</li>
+                <li><strong className="text-text-primary">Apr 2026 to present:</strong> Lead operations and quality, including event preparation and volunteer coordination.</li>
               </ul>
-              {/* TODO: confirm promotion date and the exact official title */}
-              <p className="mt-3 text-xs text-text-tertiary italic">Notes for Josh: confirm promotion date and exact official title.</p>
             </section>
 
             <section id="problem" className="mx-auto max-w-[720px] scroll-mt-24">
               <h2 className="font-display text-3xl font-bold text-accent">4. The problem</h2>
-              <p className="mt-4 leading-7 text-text-secondary">Events in a student club run on energy, and energy does not scale on its own. With hackathons and bootcamps happening back to back, readiness was uneven: on-time readiness before events sat at roughly 60%. Registration, check-in and day-of coordination depended on whoever happened to be around, and lessons from one event did not reliably reach the next. The work was to make good execution repeatable instead of heroic.</p>
-              {/* TODO: Josh can add 1 or 2 real moments here (something that went wrong at a past event) */}
+              <p className="mt-4 leading-7 text-text-secondary">Before we introduced shared processes, on-time readiness was about 60%. Registration, check-in, and day-of coordination often depended on which volunteers were available, and lessons from one event did not always carry over to the next.</p>
               <div className="mt-8"><ImageCollage images={[FOUNDERS_IMAGES[3], FOUNDERS_IMAGES[4], FOUNDERS_IMAGES[5]]} indexes={[3, 4, 5]} onOpen={setLightboxIndex} /></div>
             </section>
 
@@ -275,9 +271,9 @@ export default function FoundersClubCaseStudy() {
             <section id="systems" className="mx-auto max-w-[720px] scroll-mt-24">
               <h2 className="font-display text-3xl font-bold text-accent">6. The systems I introduced</h2>
               <div className="mt-5 space-y-5 leading-7 text-text-secondary">
-                <p><strong className="text-text-primary">Pre-event QC checklists.</strong> A shared readiness checklist run before each event, covering venue, registration, check-in, volunteer roles and communications, so problems surface before the doors open and not after. On-time readiness improved from about 60% to about 90%.</p>
-                <p><strong className="text-text-primary">Standardised check-in and event workflows.</strong> One consistent check-in flow and a common event playbook, so each volunteer knows their role and a new event does not start from a blank page.</p>
-                <p><strong className="text-text-primary">Post-event retrospectives and a feedback form.</strong> After each event, the team reviews what worked, what broke and what to change next time. A feedback form across the roughly 10-volunteer team reached about 35% response, which gave us real input to improve the next event.</p>
+                <p><strong className="text-text-primary">Pre-event QC checklists.</strong> The shared checklist covered the venue, registration, check-in, volunteer roles, and communications. On-time readiness improved from about 60% to about 90%.</p>
+                <p><strong className="text-text-primary">Check-in and event workflows.</strong> We used the same check-in flow and event playbook so volunteers could follow consistent steps at each event.</p>
+                <p><strong className="text-text-primary">Post-event reviews and feedback.</strong> After events, the team discussed what worked and what to change. Our feedback form received responses from about 35% of a roughly 10-volunteer team.</p>
               </div>
             </section>
 
@@ -285,10 +281,8 @@ export default function FoundersClubCaseStudy() {
               <h2 className="font-display text-3xl font-bold text-accent">7. Flagship events</h2>
               <div className="mt-5 space-y-6 leading-7 text-text-secondary">
                 <p><strong className="text-text-primary">SRM Innovation Hackathon.</strong> I co-coordinated this hackathon of about 150 participants, owning registrations and participant check-in.</p>
-                <p><strong className="text-text-primary">Foundathon 3.0.</strong> I supported the club&apos;s biggest hackathon of the year, held from 9 to 11 March 2026 as a 36-hour, three-day event across 10 tracks. Its theme was &quot;Build Your Empire. Code Your Future.&quot; More than 500 students took part, working on real-world problem statements created with technology companies, NGOs and startups. Day 1 covered startup fundamentals and brainstorming. Day 2 was mentor guidance and four-minute pitches with Q&amp;A, judged on innovation, technical feasibility, scalability, business viability and impact; the top two teams per problem statement reached the finals. Day 3 was final pitches to an expert panel and the awards ceremony. Team Caffeine won overall, followed by Team AstraX and Team Code4Life, and some participants were offered internships.</p>
+                <p><strong className="text-text-primary">Foundathon 3.0.</strong> I supported the club&apos;s 36-hour hackathon, held from 9 to 11 March 2026. More than 500 students took part across 10 tracks. I helped with registrations and participant check-in during the event.</p>
                 <div className="pt-2"><ImageFull image={FOUNDERS_IMAGES[6]} index={6} onOpen={setLightboxIndex} /></div>
-                <p><strong className="text-text-primary">Other club events in this period.</strong> Plan C (7 Nov 2025), Entrepreneurship Bootcamp Edition IX (8 Nov 2025) and Triumph Talk XI (9 Nov 2025).</p>
-                {/* TODO: Josh to confirm his involvement in these three; delete this paragraph if he was not part of them */}
               </div>
               <div className="mt-8"><ImagePair images={[FOUNDERS_IMAGES[7], FOUNDERS_IMAGES[8]]} indexes={[7, 8]} onOpen={setLightboxIndex} /></div>
             </section>
@@ -298,7 +292,6 @@ export default function FoundersClubCaseStudy() {
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {[
                   ["~60% to ~90%", "on-time readiness"],
-                  ["~4 events", "per semester"],
                   ["~500", "students reached"],
                   ["~10", "volunteers coordinated"],
                   ["~35%", "feedback response"],
@@ -306,28 +299,21 @@ export default function FoundersClubCaseStudy() {
                   <div key={label} className="rounded-2xl border border-border-glass bg-surface p-5"><p className="font-display text-2xl font-bold text-accent">{value}</p><p className="mt-1 text-sm text-text-secondary">{label}</p></div>
                 ))}
               </div>
-              {/* TODO: Josh to confirm "~4 events per semester" (resume) vs "7+" (his earlier message); use the resume figure unless he says otherwise */}
             </section>
 
             <section id="learned" className="mx-auto max-w-[720px] scroll-mt-24">
               <h2 className="font-display text-3xl font-bold text-accent">9. What I learned</h2>
               <ul className="mt-5 list-disc space-y-3 pl-5 leading-7 text-text-secondary">
-                <li>Quality is a system, not a mood. A checklist someone else can run beats a great organiser who has to be everywhere.</li>
-                <li>Operations is product work. Registration, check-in and feedback are user journeys, and they deserve the same scoping, measurement and iteration as any product feature.</li>
-                <li>Feedback only works if it is easy. A short form and a ten-minute retro did more than long reports.</li>
-                <li>This is the work that pushed me toward product management: seeing how small workflow decisions change the experience of hundreds of people.</li>
+                <li>The checklist helped volunteers catch missing details without relying on one person to remember everything.</li>
+                <li>Registration and check-in shape how students experience an event. I started looking at those steps as flows that could be made clearer.</li>
+                <li>The feedback form and post-event reviews gave us a practical way to decide what to change for the next event.</li>
+                <li>I enjoyed seeing how changes to the event process affected participants. That experience helped draw me toward product management.</li>
               </ul>
-            </section>
-
-            <section id="next" className="mx-auto max-w-[720px] scroll-mt-24">
-              <h2 className="font-display text-3xl font-bold text-accent">10. What I would do next</h2>
-              <p className="mt-4 leading-7 text-text-secondary">Publish the checklists and playbook as a reusable template for future club leads, and track readiness and feedback event over event so improvement is visible.</p>
-              <div className="mt-8"><ImageFull image={FOUNDERS_IMAGES[9]} index={9} onOpen={setLightboxIndex} /></div>
             </section>
 
             <section className="mx-auto max-w-[720px]" aria-labelledby="more-events">
               <h2 id="more-events" className="font-display text-3xl font-bold text-accent">More from the events</h2>
-              <div className="mt-6"><ImageCollage images={[FOUNDERS_IMAGES[10], FOUNDERS_IMAGES[11], FOUNDERS_IMAGES[12]]} indexes={[10, 11, 12]} onOpen={setLightboxIndex} /></div>
+              <div className="mt-6"><ImageCollage images={[FOUNDERS_IMAGES[9], FOUNDERS_IMAGES[10], FOUNDERS_IMAGES[11], FOUNDERS_IMAGES[12]]} indexes={[9, 10, 11, 12]} onOpen={setLightboxIndex} /></div>
             </section>
           </div>
           <div aria-hidden="true" />

@@ -38,7 +38,7 @@ const TIMELINE_ITEMS: TimelineItem[] = [
     title: "Began B.Tech in Computer Science & Engineering",
     org: "SRM Institute of Science and Technology",
     location: "Chennai",
-    description: "Where the builder in me started. Now in my third year, balancing engineering depth with a growing pull toward business, operations and product.",
+    description: "I'm studying CSE at SRMIST and learning how software is built while exploring product and business.",
     highlights: [
       "Third-year CSE student, batch of 2028",
       "Full-stack foundation: React, Node.js, Express, MongoDB",
@@ -53,10 +53,10 @@ const TIMELINE_ITEMS: TimelineItem[] = [
   },
   {
     id: "product-pivot",
-    date: "Mar 2025 - Dec 2025 (est.)",
-    title: "The Product Pivot",
+    date: "2025",
+    title: "Learning product management",
     org: "Self-directed learning",
-    description: "Got deeply curious about how products are built, managed and shipped, and who they are built for. Spent 9-10 months going in depth on product discovery, user research, prioritisation, experimentation and metrics, alongside my club work.",
+    description: "I spent about nine months learning product discovery, user research, prioritisation, experimentation, and metrics alongside my club work.",
     highlights: [
       "Product School certifications (AI, Prioritization, Experimentation)",
       "GeeksforGeeks Product Management",
@@ -64,7 +64,6 @@ const TIMELINE_ITEMS: TimelineItem[] = [
     ],
     type: "career",
     gallery: [],
-    // TODO: confirm date
   },
   {
     id: "founders-operations",
@@ -72,7 +71,7 @@ const TIMELINE_ITEMS: TimelineItem[] = [
     title: "Operations & Marketing Member",
     org: "Founders Club, SRMIST",
     location: "Chennai",
-    description: "Always curious about business and entrepreneurship, I joined the Founders Club to get hands-on with how events and communities actually run. I gravitated straight to operations and execution.",
+    description: "I joined Founders Club in August 2025 to help run student events. My work focused on registrations, check-in, and campaign planning.",
     highlights: [
       "Owned registrations and participant check-in",
       "Planned digital campaigns with mentors, partners and student teams",
@@ -86,10 +85,10 @@ const TIMELINE_ITEMS: TimelineItem[] = [
   },
   {
     id: "lifeline-pr",
-    date: "Oct 2025 (est.)",
+    date: "2025",
     title: "Public Relations Officer (Community Service)",
     org: "Lifeline Multispeciality Hospital",
-    description: "Placed on the front line of a live hospital environment as part of my college community service. Managed the flow of emergency admissions and kept coordination running between patients, families and clinical staff.",
+    description: "As part of college community service, I worked at Lifeline Multispeciality Hospital. I helped coordinate emergency admissions, ambulance arrivals, room allocation, and handoffs between patients, families, and clinical staff.",
     highlights: [
       "Handled emergency room intake and incoming ambulances",
       "Coordinated room allocation and triage handoffs",
@@ -104,7 +103,6 @@ const TIMELINE_ITEMS: TimelineItem[] = [
       { src: "/images/timeline/lifeline-pr/5.jpg", alt: "Lifeline PR community service photo 5", kind: "photo" },
       { src: "/images/timeline/lifeline-pr/6.jpg", alt: "Lifeline PR community service photo 6", kind: "photo" },
     ],
-    // TODO: confirm date
   },
   {
     id: "alienhouse-pm",
@@ -112,7 +110,7 @@ const TIMELINE_ITEMS: TimelineItem[] = [
     title: "Product Manager Intern",
     org: "AlienHouse Networks",
     location: "Remote",
-    description: "Landed a product management internship and applied the learning on a real problem: replacing scattered spreadsheets and chat handoffs with an internal client-management system for the team.",
+    description: "At AlienHouse Networks, I worked on an internal client-management system to replace scattered spreadsheets and chat handoffs.",
     highlights: [
       "Specified and drove the system, cutting client onboarding from ~45 to ~15 minutes",
       "Audited workflows across marketing, hiring and technology into a 20-item RICE-prioritised backlog; scoped release one to six features",
@@ -123,11 +121,11 @@ const TIMELINE_ITEMS: TimelineItem[] = [
   },
   {
     id: "founders-associate-lead",
-    date: "Jan 2026 (est.)",
+    date: "2026",
     title: "Promoted to Associate Lead, Operations & Quality Control",
     org: "Founders Club, SRMIST",
     location: "Chennai",
-    description: "Stepped up to lead the operations and quality side of the club's technical events, running execution end to end across a full semester calendar.",
+    description: "I took responsibility for operations and quality across the club's technical events.",
     highlights: [
       "Co-coordinated the SRM Innovation Hackathon (~150 participants)",
       "Supported Foundathon 3.0, a three-day, 10-track hackathon",
@@ -140,7 +138,6 @@ const TIMELINE_ITEMS: TimelineItem[] = [
       { src: "/images/timeline/founders-associate-lead/3.jpg", alt: "Founders Club associate lead event photo 3", kind: "photo" },
       { src: "/images/timeline/founders-associate-lead/4.jpg", alt: "Founders Club associate lead event photo 4", kind: "photo" },
     ],
-    // TODO: confirm date
   },
   {
     id: "founders-lead",
@@ -148,7 +145,7 @@ const TIMELINE_ITEMS: TimelineItem[] = [
     title: "Lead, Operations & Quality (HRM & Quality Control Head)",
     org: "Founders Club, SRMIST",
     location: "Chennai",
-    description: "Now own execution quality and people operations for the club: how events get prepared, how volunteers are coordinated, and how the team learns from every event.",
+    description: "I lead event quality and volunteer coordination for the club.",
     highlights: [
       "Introduced pre-event QC checklists, improving on-time readiness from ~60% to ~90%",
       "Introduced post-event retrospectives and a feedback form (~35% response) across a ~10-volunteer team",
@@ -165,9 +162,9 @@ const TIMELINE_ITEMS: TimelineItem[] = [
   {
     id: "learning-building",
     date: "Apr 2026 - Present",
-    title: "Learning, Building, Shipping",
+    title: "Independent projects",
     org: "Independent",
-    description: "After the internship I moved on to keep learning and building, turning product thinking into working prototypes.",
+    description: "Since my internship, I have been building independent projects. Current projects include:",
     highlights: [
       "Onboarding Friction Score: LLM + Docker sandbox that finds where open-source onboarding breaks (in progress)",
       "RootSignal: Slack-integrated incident root-cause workflow (in progress)",
