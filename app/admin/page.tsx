@@ -1246,7 +1246,7 @@ export default function AdminPage() {
           currentValue={config.currently_targeting || DEFAULT_SITE_CONFIG.currently_targeting}
           onChange={setTargeting}
           onReset={() => setTargeting(config.currently_targeting || DEFAULT_SITE_CONFIG.currently_targeting)}
-          placeholder="APM / Founder's Office Internships (Summer 2026)"
+          placeholder="APM / Founder's Office Internships"
         />
 
         <SaveButton loading={configLoading} />

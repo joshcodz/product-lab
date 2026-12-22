@@ -146,7 +146,14 @@ export async function deleteContentItem(slug: string): Promise<void> {
 
 export async function getAllConfig(): Promise<Record<string, string>> {
   const rows = await sql`SELECT key, value FROM site_config`;
-  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  const config = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  if (
+    config.currently_targeting ===
+    "APM / Founder's Office Internships (Summer/Fall 2026)"
+  ) {
+    config.currently_targeting = "APM / Founder's Office Internships";
+  }
+  return config;
 }
 
 export async function getConfigValue(key: string): Promise<string | null> {

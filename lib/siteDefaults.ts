@@ -47,7 +47,7 @@ export const DEFAULT_SITE_CONFIG: SiteDefaults = {
 
   currently_building: "",
   currently_reading: "Inspired by Marty Cagan & The Mom Test",
-  currently_targeting: "APM / Founder's Office Internships (Summer/Fall 2026)",
+  currently_targeting: "APM / Founder's Office Internships",
 
   site_title: "Josh's Product Lab",
   meta_description: "Josh's portfolio of product work, case studies, and campus events.",

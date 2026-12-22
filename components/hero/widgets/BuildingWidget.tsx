@@ -26,13 +26,13 @@ export default function BuildingWidget({
       aria-label="Currently Building Widget"
     >
       {/* Header */}
-      <div className="flex items-center justify-between text-xs text-text-tertiary mb-2 font-mono whitespace-nowrap">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-text-tertiary mb-2 font-mono">
         <span className="flex items-center gap-1.5 font-bold tracking-wider uppercase text-text-secondary">
           <Hammer size={12} className="text-accent" />
           NOW BUILDING
         </span>
         {status && (
-          <span className="inline-flex items-center gap-1 text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/20">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/20">
             <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
             {status}
           </span>
