@@ -3,6 +3,8 @@ import {
   updateNoteStatus,
   reportNote,
   deleteNote,
+  setNoteReply,
+  sanitiseMessage,
   type NoteStatus,
 } from "@/lib/guestbook";
 import { isAuthenticated } from "@/lib/auth";
@@ -33,6 +35,22 @@ export async function PATCH(
     // Admin actions: approve / reject
     if (!isAuthenticated()) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (typeof body.reply === "string") {
+      const reply = sanitiseMessage(body.reply);
+      if (reply.length > 280) {
+        return NextResponse.json(
+          { error: "Reply must be 280 characters or fewer." },
+          { status: 400 }
+        );
+      }
+
+      const updated = await setNoteReply(id, reply || null);
+      if (!updated) {
+        return NextResponse.json({ error: "Note not found" }, { status: 404 });
+      }
+      return NextResponse.json({ success: true, note: updated });
     }
 
     const status = body.status as NoteStatus;

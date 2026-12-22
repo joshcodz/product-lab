@@ -186,6 +186,17 @@ export default function StickyNote({
         </p>
       </div>
 
+      {note.reply && (
+        <div className="mt-2 border-t border-black/10 pt-2">
+          <p className={`text-[10px] font-semibold uppercase tracking-wide ${theme.meta}`}>
+            Josh replied
+          </p>
+          <p className="mt-0.5 font-handwriting text-base leading-snug whitespace-pre-wrap break-words">
+            {note.reply}
+          </p>
+        </div>
+      )}
+
       {/* Footer: Name signature & relative timestamp */}
       <div className="mt-3 pt-2 border-t border-black/10 flex items-center justify-between gap-2 select-none">
         <span className="font-handwriting text-base font-bold truncate tracking-wide">

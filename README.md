@@ -22,7 +22,7 @@ npm install @neon/config  # For neon.ts support
 1. Create a new project at [console.neon.tech](https://console.neon.tech)
 2. Copy your connection string
 3. Create a new SQL query in the Neon dashboard
-4. Copy and run the contents of `schema.sql` to create the tables. If the database is already set up, run it again to add or update the content and project cover-photo columns.
+4. Copy and run the contents of `schema.sql` to create the tables. If the database is already set up, run it again to add or update the content, project cover-photo, and guestbook reply columns.
 
 ### 3. Configure environment variables
 

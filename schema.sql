@@ -74,12 +74,15 @@ CREATE TABLE IF NOT EXISTS guestbook_notes (
   name       TEXT NOT NULL DEFAULT 'Anonymous',
   color      TEXT NOT NULL DEFAULT 'yellow',
   emoji      TEXT,
+  reply      TEXT,
   status     TEXT NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending', 'approved', 'rejected')),
   reported   BOOLEAN NOT NULL DEFAULT false,
   ip_hash    TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE guestbook_notes ADD COLUMN IF NOT EXISTS reply TEXT;
 
 -- Fast lookup for public reads: approved notes, newest first
 CREATE INDEX IF NOT EXISTS idx_guestbook_approved

@@ -11,9 +11,9 @@ export interface GuestbookNote {
   name: string;
   color: string;
   emoji: string | null;
+  reply: string | null;
   status: NoteStatus;
   reported: boolean;
-  ip_hash: string;
   created_at: string;
 }
 
@@ -68,7 +68,7 @@ export async function getApprovedNotes(
 
     if (cursor) {
       rows = (await sql`
-        SELECT id, message, name, color, emoji, status, reported, created_at
+        SELECT id, message, name, color, emoji, reply, status, reported, created_at
         FROM guestbook_notes
         WHERE status = 'approved'
           AND created_at < ${cursor}
@@ -77,7 +77,7 @@ export async function getApprovedNotes(
       `) as GuestbookNote[];
     } else {
       rows = (await sql`
-        SELECT id, message, name, color, emoji, status, reported, created_at
+        SELECT id, message, name, color, emoji, reply, status, reported, created_at
         FROM guestbook_notes
         WHERE status = 'approved'
         ORDER BY created_at DESC
@@ -121,7 +121,7 @@ export async function createNote(
       ${ipHash},
       'approved'
     )
-    RETURNING *
+    RETURNING id, message, name, color, emoji, reply, status, reported, created_at
   `;
   return rows[0] as GuestbookNote;
 }
@@ -150,7 +150,8 @@ export async function getNotesForAdmin(filters?: {
 }): Promise<GuestbookNote[]> {
   if (filters?.reported) {
     return (await sql`
-      SELECT * FROM guestbook_notes
+      SELECT id, message, name, color, emoji, reply, status, reported, created_at
+      FROM guestbook_notes
       WHERE reported = true
       ORDER BY created_at DESC
     `) as GuestbookNote[];
@@ -158,14 +159,16 @@ export async function getNotesForAdmin(filters?: {
 
   if (filters?.status) {
     return (await sql`
-      SELECT * FROM guestbook_notes
+      SELECT id, message, name, color, emoji, reply, status, reported, created_at
+      FROM guestbook_notes
       WHERE status = ${filters.status}
       ORDER BY created_at DESC
     `) as GuestbookNote[];
   }
 
   return (await sql`
-    SELECT * FROM guestbook_notes
+    SELECT id, message, name, color, emoji, reply, status, reported, created_at
+    FROM guestbook_notes
     ORDER BY created_at DESC
   `) as GuestbookNote[];
 }
@@ -203,7 +206,7 @@ export async function updateNoteStatus(
     UPDATE guestbook_notes
     SET status = ${status}
     WHERE id = ${id}
-    RETURNING *
+    RETURNING id, message, name, color, emoji, reply, status, reported, created_at
   `;
   return (rows[0] as GuestbookNote) ?? null;
 }
@@ -227,6 +230,20 @@ export async function deleteNote(id: string): Promise<boolean> {
     RETURNING id
   `;
   return rows.length > 0;
+}
+
+/** Set or clear the admin reply shown on a public note. Admin only. */
+export async function setNoteReply(
+  id: string,
+  reply: string | null
+): Promise<GuestbookNote | null> {
+  const rows = await sql`
+    UPDATE guestbook_notes
+    SET reply = ${reply}
+    WHERE id = ${id}
+    RETURNING id, message, name, color, emoji, reply, status, reported, created_at
+  `;
+  return (rows[0] as GuestbookNote) ?? null;
 }
 
 /** Bulk-update status for multiple IDs. Admin only. */

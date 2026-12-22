@@ -4,6 +4,7 @@ import { useState, useEffect, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { DEFAULT_SITE_CONFIG } from "@/lib/siteDefaults";
 import { CONTENT_KINDS, type ContentItem, type ContentKind } from "@/lib/content";
+import GuestbookAdmin from "@/components/guestbook/GuestbookAdmin";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -38,7 +39,7 @@ interface SiteConfig {
   [key: string]: string;
 }
 
-type Tab = "hero" | "projects" | "library" | "resume" | "about" | "currently" | "social" | "site";
+type Tab = "hero" | "projects" | "library" | "resume" | "about" | "currently" | "social" | "site" | "guestbook";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -1487,6 +1488,7 @@ export default function AdminPage() {
     { id: "resume", label: "Resume" },
     { id: "about", label: "About Me" },
     { id: "currently", label: "Currently" },
+    { id: "guestbook", label: "Guestbook" },
     { id: "social", label: "Social & Contact" },
     { id: "site", label: "Site & SEO" },
   ];
@@ -1546,6 +1548,7 @@ export default function AdminPage() {
           {activeTab === "resume" && <ResumeTabContent />}
           {activeTab === "about" && <AboutTabContent />}
           {activeTab === "currently" && <CurrentlyTabContent />}
+          {activeTab === "guestbook" && <GuestbookAdmin />}
           {activeTab === "social" && <SocialTabContent />}
           {activeTab === "site" && <SiteConfigTabContent />}
         </div>
