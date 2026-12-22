@@ -1521,7 +1521,7 @@ export default function AdminPage() {
 
       <div className="max-w-4xl mx-auto px-6 py-10">
         {/* ── Tab Navigation ── */}
-        <div className="flex gap-1.5 mb-8 flex-wrap p-1 bg-[#F0F0F0] rounded-xl w-fit">
+        <div className="flex w-full max-w-full flex-nowrap gap-1 overflow-x-auto mb-8 p-1 bg-[#F0F0F0] rounded-xl">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -1529,7 +1529,7 @@ export default function AdminPage() {
                 setActiveTab(tab.id);
                 setShowProjectForm(false);
               }}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+              className={`shrink-0 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === tab.id
                   ? "bg-white text-[#111111] shadow-xs"
                   : "text-[#666666] hover:text-[#111111]"
