@@ -3,45 +3,21 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function BootSequence({
-  onComplete,
-}: {
-  onComplete: () => void;
-}) {
-  const [isMounted, setIsMounted] = useState(false);
+export default function BootSequence() {
   const [phase, setPhase] = useState<"logo" | "done">("logo");
 
   useEffect(() => {
-    setIsMounted(true);
-    // Check if already shown this session
-    if (typeof window !== "undefined" && sessionStorage.getItem("jpl-booted")) {
-      setPhase("done");
-      onComplete();
-      return;
-    }
-
     const timer = setTimeout(() => {
       setPhase("done");
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("jpl-booted", "true");
-      }
-      setTimeout(onComplete, 300);
-    }, 1200);
+    }, 2500);
 
     return () => clearTimeout(timer);
-  }, [onComplete]);
+  }, []);
 
   // Skip on click/keypress
   const skip = () => {
     setPhase("done");
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem("jpl-booted", "true");
-    }
-    setTimeout(onComplete, 100);
   };
-
-  // Safe SSR & session check
-  if (!isMounted || phase === "done") return null;
 
   return (
     <AnimatePresence>
@@ -86,7 +62,7 @@ export default function BootSequence({
                 className="h-full bg-accent rounded-full"
                 initial={{ width: "0%" }}
                 animate={{ width: "100%" }}
-                transition={{ duration: 1.0, ease: "easeInOut" }}
+                transition={{ duration: 2.2, ease: "easeInOut" }}
               />
             </div>
           </motion.div>

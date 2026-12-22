@@ -21,7 +21,6 @@ interface HeroProps {
 }
 
 export default function Hero({ config = {}, folders }: HeroProps) {
-  const [booted, setBooted] = useState(false);
   const [scrollCueVisible, setScrollCueVisible] = useState(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [tabVisible, setTabVisible] = useState(true);
@@ -101,8 +100,8 @@ export default function Hero({ config = {}, folders }: HeroProps) {
       onMouseMove={handleMouseMove}
       className="relative min-h-[100dvh] h-[100dvh] w-full flex flex-col justify-between overflow-hidden wallpaper grain select-none"
     >
-      {/* Boot sequence intro (runs once per session) */}
-      <BootSequence onComplete={() => setBooted(true)} />
+      {/* Loading intro */}
+      <BootSequence />
 
       {/* Top macOS-style Menu Bar */}
       <MenuBar
