@@ -55,6 +55,7 @@ export default async function HomePage() {
       author: item.author,
       iconName: item.kind === "Case Study" ? "BarChart3" as const : item.kind === "PRD" ? "Zap" as const : "Search" as const,
       color: colors[index % colors.length] || "teal",
+      coverUrl: `/api/content/${item.slug}/cover?v=${item.cover_version}`,
       outcome: `${item.kind} by ${item.author}`,
       metric: item.kind,
     })),
@@ -68,6 +69,11 @@ export default async function HomePage() {
       color: colors[(contentItems.length + index) % colors.length] || "teal",
       outcome: project.headline || project.description,
       metric: project.label || "Project",
+      ...(project.cover_version
+        ? {
+            coverUrl: `/api/projects/${project.id}/cover?v=${project.cover_version}`,
+          }
+        : {}),
       ...(project.cover_version
         ? {
             coverUrl: `/api/projects/${project.id}/cover?v=${project.cover_version}`,
