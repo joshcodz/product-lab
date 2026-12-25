@@ -112,17 +112,7 @@ export default async function HomePage() {
       <Hero config={config} folders={folders} />
 
       {/* ═══════════════════════════════════════════════════════
-          2. EXPERIENCE: Career timeline and achievements
-          ═══════════════════════════════════════════════════════ */}
-      <AchievementsSection />
-
-      {/* ═══════════════════════════════════════════════════════
-          3. JOURNAL: Short life-and-building update
-          ═══════════════════════════════════════════════════════ */}
-      <BlogShortcut />
-
-      {/* ═══════════════════════════════════════════════════════
-          4. ALL WORK: Published documents and projects
+          2. ALL WORK: Published documents and projects
           ═══════════════════════════════════════════════════════ */}
       <ProjectsGrid
         items={workItems}
@@ -131,12 +121,22 @@ export default async function HomePage() {
       />
 
       {/* ═══════════════════════════════════════════════════════
-          4. ABOUT: "about-me.txt" Terminal / Notepad Window
+          3. EXPERIENCE: Career timeline and achievements
+          ═══════════════════════════════════════════════════════ */}
+      <AchievementsSection />
+
+      {/* ═══════════════════════════════════════════════════════
+          4. JOURNAL: Short life-and-building update
+          ═══════════════════════════════════════════════════════ */}
+      <BlogShortcut />
+
+      {/* ═══════════════════════════════════════════════════════
+          5. ABOUT: "about-me.txt" Terminal / Notepad Window
           ═══════════════════════════════════════════════════════ */}
       <AboutWindow config={config} />
 
       {/* ═══════════════════════════════════════════════════════
-          4. FOOTER / CONTACT: Big Typography & Social Hub
+          6. FOOTER / CONTACT: Big Typography & Social Hub
           ═══════════════════════════════════════════════════════ */}
       <FooterSection config={config} />
     </main>
